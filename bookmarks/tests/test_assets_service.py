@@ -101,9 +101,9 @@ class AssetServiceTestCase(TestCase, BookmarkFactoryMixin):
 
         assets.create_snapshot(asset)
 
-        expected_temp_filename = "snapshot_2023-08-11_214511_https___example.com.tmp"
+        expected_temp_filename = f"snapshot_2023-08-11_214511_{asset.pk}_https___example.com.tmp"
         expected_temp_filepath = os.path.join(self.assets_dir, expected_temp_filename)
-        expected_filename = "snapshot_2023-08-11_214511_https___example.com.html.gz"
+        expected_filename = f"snapshot_2023-08-11_214511_{asset.pk}_https___example.com.html.gz"
         expected_filepath = os.path.join(self.assets_dir, expected_filename)
 
         # should call singlefile.create_snapshot with the correct arguments
@@ -179,7 +179,7 @@ class AssetServiceTestCase(TestCase, BookmarkFactoryMixin):
             assets.create_snapshot(asset)
 
         expected_filename = (
-            "snapshot_2023-08-11_214511_https___example.com_doc.pdf.pdf.gz"
+            f"snapshot_2023-08-11_214511_{asset.pk}_https___example.com_doc.pdf.pdf.gz"
         )
         expected_filepath = os.path.join(self.assets_dir, expected_filename)
 
@@ -544,7 +544,7 @@ class AssetServiceTestCase(TestCase, BookmarkFactoryMixin):
         bookmark = self.setup_bookmark()
         file_content = b"test content"
         upload_file = SimpleUploadedFile(
-            "explodér.html", file_content, content_type="text/html"
+            "explod茅r.html", file_content, content_type="text/html"
         )
 
         asset = assets.upload_asset(bookmark, upload_file)
@@ -557,7 +557,7 @@ class AssetServiceTestCase(TestCase, BookmarkFactoryMixin):
         self.assertTrue(saved_file_name.endswith("_explod_r.html.gz"))
 
         # display name keeps the original file name with non-ASCII characters
-        self.assertEqual(asset.display_name, "explodér.html")
+        self.assertEqual(asset.display_name, "explod茅r.html")
         self.assertEqual(asset.file, saved_file_name)
 
     @disable_logging
