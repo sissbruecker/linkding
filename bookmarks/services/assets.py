@@ -7,6 +7,7 @@ from wsgiref.util import FileWrapper
 
 from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
+from django.db import transaction
 from django.http import StreamingHttpResponse
 from django.utils import formats, timezone
 
@@ -82,11 +83,12 @@ def _create_html_snapshot(asset: BookmarkAsset):
     asset.display_name = f"HTML snapshot from {timestamp}"
     asset.file = filename
     asset.gzip = True
-    asset.save()
+    with transaction.atomic():
+        asset.save()
 
-    asset.bookmark.latest_snapshot = asset
-    asset.bookmark.date_modified = timezone.now()
-    asset.bookmark.save()
+        asset.bookmark.latest_snapshot = asset
+        asset.bookmark.date_modified = timezone.now()
+        asset.bookmark.save()
 
 
 def _create_pdf_snapshot(asset: BookmarkAsset):
