@@ -7,14 +7,14 @@ from unittest import mock
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TransactionTestCase
 from django.utils import timezone
 
 from bookmarks.models import Bookmark, BookmarkAsset
 from bookmarks.services import assets
 
 
-class AssetFilenameIdentityTests(TestCase):
+class AssetFilenameIdentityTests(TransactionTestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
