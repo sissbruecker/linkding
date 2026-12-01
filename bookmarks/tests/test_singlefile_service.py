@@ -17,7 +17,13 @@ class SingleFileServiceTestCase(TestCase):
             os.remove(self.temp_html_filepath)
 
     def create_test_file(self, *args, **kwargs):
-        self.temp_html_filepath = tempfile.mkstemp(suffix=".tmp")[1]
+        descriptor, self.temp_html_filepath = tempfile.mkstemp(suffix=".tmp")
+        os.close(descriptor)
+
+    def complete_capture(self, *args, **kwargs):
+        with open(self.temp_html_filepath, "w") as output:
+            output.write("new capture")
+        return 0
 
     def test_create_snapshot_failure(self):
         # subprocess fails - which it probably doesn't as single-file doesn't return exit codes
@@ -36,10 +42,11 @@ class SingleFileServiceTestCase(TestCase):
 
     def test_create_snapshot_empty_options(self):
         mock_process = mock.Mock()
-        mock_process.wait.return_value = 0
+        mock_process.returncode = 0
+        mock_process.wait.side_effect = self.complete_capture
         self.create_test_file()
 
-        with mock.patch("subprocess.Popen") as mock_popen:
+        with mock.patch("subprocess.Popen", return_value=mock_process) as mock_popen:
             singlefile.create_snapshot("http://example.com", self.temp_html_filepath)
 
             expected_args = [
@@ -58,10 +65,11 @@ class SingleFileServiceTestCase(TestCase):
     )
     def test_create_snapshot_custom_options(self):
         mock_process = mock.Mock()
-        mock_process.wait.return_value = 0
+        mock_process.returncode = 0
+        mock_process.wait.side_effect = self.complete_capture
         self.create_test_file()
 
-        with mock.patch("subprocess.Popen") as mock_popen:
+        with mock.patch("subprocess.Popen", return_value=mock_process) as mock_popen:
             singlefile.create_snapshot("http://example.com", self.temp_html_filepath)
 
             expected_args = [
@@ -82,7 +90,8 @@ class SingleFileServiceTestCase(TestCase):
 
     def test_create_snapshot_default_timeout_setting(self):
         mock_process = mock.Mock()
-        mock_process.wait.return_value = 0
+        mock_process.returncode = 0
+        mock_process.wait.side_effect = self.complete_capture
         self.create_test_file()
 
         with mock.patch("subprocess.Popen", return_value=mock_process):
@@ -93,10 +102,31 @@ class SingleFileServiceTestCase(TestCase):
     @override_settings(LD_SINGLEFILE_TIMEOUT_SEC=180)
     def test_create_snapshot_custom_timeout_setting(self):
         mock_process = mock.Mock()
-        mock_process.wait.return_value = 0
+        mock_process.returncode = 0
+        mock_process.wait.side_effect = self.complete_capture
         self.create_test_file()
 
         with mock.patch("subprocess.Popen", return_value=mock_process):
             singlefile.create_snapshot("http://example.com", self.temp_html_filepath)
 
             mock_process.wait.assert_called_with(timeout=180)
+
+
+    def test_stale_output_is_not_accepted_after_failed_capture(self):
+        self.create_test_file()
+        for code in (0, 9):
+            with open(self.temp_html_filepath, "w") as output:
+                output.write("previous interrupted capture")
+            process = mock.Mock(returncode=code)
+            process.wait.return_value = code
+            with mock.patch("subprocess.Popen", return_value=process):
+                with self.assertRaises(singlefile.SingleFileError):
+                    singlefile.create_snapshot("http://example.com", self.temp_html_filepath)
+
+    def test_nonzero_exit_with_new_output_is_rejected(self):
+        self.create_test_file()
+        process = mock.Mock(returncode=9)
+        process.wait.side_effect = self.complete_capture
+        with mock.patch("subprocess.Popen", return_value=process):
+            with self.assertRaises(singlefile.SingleFileError):
+                singlefile.create_snapshot("http://example.com", self.temp_html_filepath)
