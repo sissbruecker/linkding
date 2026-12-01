@@ -22,10 +22,16 @@ def create_snapshot(url: str, filepath: str):
     custom_options = shlex.split(settings.LD_SINGLEFILE_OPTIONS)
     # concat lists
     args = [singlefile_path] + ublock_options + custom_options + [url, filepath]
+    # A previous interrupted attempt may have left its temporary output behind.
+    if os.path.exists(filepath):
+        os.remove(filepath)
     try:
         # Use start_new_session=True to create a new process group
         process = subprocess.Popen(args, start_new_session=True)
         process.wait(timeout=settings.LD_SINGLEFILE_TIMEOUT_SEC)
+
+        if process.returncode != 0:
+            raise SingleFileError(f"Snapshot process exited with code {process.returncode}")
 
         # check if the file was created
         if not os.path.exists(filepath):
