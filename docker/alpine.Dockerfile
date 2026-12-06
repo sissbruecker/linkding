@@ -101,9 +101,7 @@ FROM linkding AS linkding-plus
 # install node, chromium
 RUN apk update && apk add nodejs npm chromium chromium-swiftshader
 # install single-file-cli
-# pin transitive simple-cdp dependency, newer versions require Node >= 23 (CloseEvent global)
-RUN npm install -g single-file-cli@2.0.75 && \
-    npm install --prefix "$(npm root -g)/single-file-cli" simple-cdp@1.8.6
+RUN npm install -g single-file-cli@2.31.0
 # copy uBlock
 COPY --from=ublock-build /etc/linkding/uBOLite.chromium.mv3 uBOLite.chromium.mv3/
 # create chromium profile folder for user running background tasks and set permissions

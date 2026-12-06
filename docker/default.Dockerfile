@@ -96,15 +96,13 @@ FROM linkding AS linkding-plus
 # install chromium
 RUN apt-get update && apt-get -y install chromium
 # install node
-ENV NODE_MAJOR=22
+ENV NODE_MAJOR=24
 RUN apt-get install -y gnupg2 apt-transport-https ca-certificates && \
     curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /usr/share/keyrings/nodesource.gpg && \
     echo "deb [signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list && \
     apt-get update && apt-get install -y nodejs
 # install single-file-cli
-# pin transitive simple-cdp dependency, newer versions require Node >= 23 (CloseEvent global)
-RUN npm install -g single-file-cli@2.0.75 && \
-    npm install --prefix "$(npm root -g)/single-file-cli" simple-cdp@1.8.6
+RUN npm install -g single-file-cli@2.31.0
 # copy uBlock
 COPY --from=ublock-build /etc/linkding/uBOLite.chromium.mv3 uBOLite.chromium.mv3/
 # create chromium profile folder for user running background tasks and set permissions
