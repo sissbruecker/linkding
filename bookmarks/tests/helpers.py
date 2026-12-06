@@ -305,7 +305,10 @@ class BookmarkFactoryMixin:
 
 class HtmlTestMixin:
     def make_soup(self, html: str):
-        return BeautifulSoup(html, features="html.parser")
+        soup = BeautifulSoup(html, features="html.parser")
+        for template in soup.find_all("template"):
+            template.unwrap()
+        return soup
 
 
 class BookmarkListTestMixin(TestCase, HtmlTestMixin):
