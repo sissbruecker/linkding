@@ -1,4 +1,4 @@
-{% if asset.content_type == 'text/html' %}
+{% if asset.content_type == "text/html" %}
   <svg xmlns="http://www.w3.org/2000/svg"
        width="24"
        height="24"
@@ -19,7 +19,7 @@
     <path d="M7.5 15h3" />
     <path d="M9 15v6" />
   </svg>
-{% elif asset.content_type == 'application/pdf' %}
+{% elif asset.content_type == "application/pdf" %}
   <svg xmlns="http://www.w3.org/2000/svg"
        width="24"
        height="24"
@@ -37,7 +37,7 @@
     <path d="M20 15h-3v6" />
     <path d="M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1z" />
   </svg>
-{% elif asset.content_type == 'image/png' or asset.content_type == 'image/jpeg' or asset.content_type == 'image.gif' %}
+{% elif asset.content_type == "image/png" or asset.content_type == "image/jpeg" or asset.content_type == "image.gif" %}
   <svg xmlns="http://www.w3.org/2000/svg"
        width="24"
        height="24"

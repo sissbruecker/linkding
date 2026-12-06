@@ -1,6 +1,6 @@
 {% load static shared pagination %}
 {% if bookmark_list.is_empty %}
-  {% include 'bookmarks/empty_bookmarks.html' %}
+  {% include "bookmarks/empty_bookmarks.html" %}
 {% else %}
   <section aria-label="Bookmark list">
     <ul class="bookmark-list{% if bookmark_list.show_notes %} show-notes{% endif %}"
@@ -37,7 +37,7 @@
                    class="url-display">{{ bookmark_item.url }}</a>
               </div>
             {% endif %}
-            {% if bookmark_list.description_display == 'inline' %}
+            {% if bookmark_list.description_display == "inline" %}
               <div class="description inline truncate">
                 {% if bookmark_item.tags %}
                   <span class="tags">

@@ -25,7 +25,7 @@
       {% for page_number in page_range %}
         {% if page_number == page.number %}
           <span class="this-page">{{ page_number }}</span>
-        {% elif page_number == '…' %}
+        {% elif page_number == "…" %}
           <span>…</span>
         {% else %}
           <a href="?p={{ page_number }}">{{ page_number }}</a>

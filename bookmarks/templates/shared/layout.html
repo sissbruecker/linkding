@@ -3,7 +3,7 @@
 {# Use data attributes as storage for access in static scripts #}
 <html lang="en" data-api-base-url="{% url 'linkding:api-root' %}">
   {% block head %}
-    {% include 'shared/head.html' %}
+    {% include "shared/head.html" %}
   {% endblock %}
   <body>
     <header class="container">
@@ -32,7 +32,7 @@
         <nav>
           {% if request.user.is_authenticated %}
             {# Only show nav items menu when logged in #}
-            {% include 'shared/nav_menu.html' %}
+            {% include "shared/nav_menu.html" %}
           {% else %}
             {# Otherwise show login link #}
             <a href="{% url 'login' %}" class="btn btn-link">Login</a>
@@ -46,6 +46,6 @@
     <div class="modals">
       {% block overlays %}{% endblock %}
     </div>
-    {% include 'shared/dev_tool.html' %}
+    {% include "shared/dev_tool.html" %}
   </body>
 </html>

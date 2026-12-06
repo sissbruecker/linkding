@@ -24,14 +24,14 @@
     <div class="menu" tabindex="0">
       <form id="search_preferences" action="" method="post">
         {% csrf_token %}
-        {% if 'sort' in preferences_form.editable_fields %}
+        {% if "sort" in preferences_form.editable_fields %}
           <div class="form-group">
             <label for="{{ preferences_form.sort.id_for_label }}"
                    class="form-label{% if 'sort' in search.modified_params %} text-bold{% endif %}">Sort by</label>
             {% formfield preferences_form.sort class='select-sm' %}
           </div>
         {% endif %}
-        {% if 'shared' in preferences_form.editable_fields %}
+        {% if "shared" in preferences_form.editable_fields %}
           <div class="form-group radio-group"
                role="radiogroup"
                aria-labelledby="search-shared-label">
@@ -48,7 +48,7 @@
             {% endfor %}
           </div>
         {% endif %}
-        {% if 'unread' in preferences_form.editable_fields %}
+        {% if "unread" in preferences_form.editable_fields %}
           <div class="form-group radio-group"
                role="radiogroup"
                aria-labelledby="search-unread-label">

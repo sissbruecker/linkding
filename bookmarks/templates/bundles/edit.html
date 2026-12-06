@@ -1,4 +1,4 @@
-{% extends 'shared/layout.html' %}
+{% extends "shared/layout.html" %}
 {% block head %}
   {% with page_title="Edit bundle - Linkding" %}{{ block.super }}{% endwith %}
 {% endblock %}
@@ -8,20 +8,20 @@
       <div class="section-header">
         <h1 id="main-heading">Edit bundle</h1>
       </div>
-      {% include 'shared/messages.html' %}
+      {% include "shared/messages.html" %}
       <form id="bundle-form"
             action="{% url 'linkding:bundles.edit' bundle.id %}"
             method="post"
             novalidate>
         {% csrf_token %}
-        {% include 'bundles/form.html' %}
+        {% include "bundles/form.html" %}
       </form>
     </main>
     <aside class="col-2" aria-labelledby="preview-heading">
       <div class="section-header">
         <h2 id="preview-heading">Preview</h2>
       </div>
-      {% include 'bundles/preview.html' %}
+      {% include "bundles/preview.html" %}
     </aside>
   </div>
 {% endblock %}
