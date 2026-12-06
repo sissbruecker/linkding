@@ -1,5 +1,7 @@
 # Run on the native build platform, the JS/CSS output is architecture-independent.
-FROM --platform=$BUILDPLATFORM node:22-alpine AS node-build
+# Pin Node.js to a specific version with the October 2026 security fixes (>= 22.23.4),
+# the rolling 22-alpine tag previously resolved to a vulnerable release (22.23.2).
+FROM --platform=$BUILDPLATFORM node:22.23.4-alpine AS node-build
 WORKDIR /etc/linkding
 # install build dependencies
 COPY package.json package-lock.json ./
@@ -83,7 +85,7 @@ CMD ["./bootstrap.sh"]
 
 
 # Run on the native build platform, the downloaded extension is architecture-independent
-FROM --platform=$BUILDPLATFORM node:22-alpine AS ublock-build
+FROM --platform=$BUILDPLATFORM node:22.23.4-alpine AS ublock-build
 WORKDIR /etc/linkding
 COPY scripts/setup-ublock.sh .
 # Install necessary tools
@@ -96,11 +98,15 @@ FROM linkding AS linkding-plus
 # install chromium
 RUN apt-get update && apt-get -y install chromium
 # install node
+# Pin to a specific version with the October 2026 security fixes (>= 22.23.4),
+# the node_22.x repo would otherwise install the latest 22.x, which previously
+# resolved to a vulnerable release (22.23.2).
 ENV NODE_MAJOR=22
+ENV NODE_VERSION=22.23.4
 RUN apt-get install -y gnupg2 apt-transport-https ca-certificates && \
     curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /usr/share/keyrings/nodesource.gpg && \
     echo "deb [signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list && \
-    apt-get update && apt-get install -y nodejs
+    apt-get update && apt-get install -y nodejs=${NODE_VERSION}*
 # install single-file-cli
 # pin transitive simple-cdp dependency, newer versions require Node >= 23 (CloseEvent global)
 # future note: Node 24 does not ship an arm/v7 build, drop latest-plus support for that platform at some point 

@@ -1,5 +1,7 @@
 # Run on the native build platform, the JS/CSS output is architecture-independent.
-FROM --platform=$BUILDPLATFORM node:22-alpine AS node-build
+# Pin Node.js to a specific version with the October 2026 security fixes (>= 22.23.4),
+# the rolling 22-alpine tag previously resolved to a vulnerable release (22.23.2).
+FROM --platform=$BUILDPLATFORM node:22.23.4-alpine AS node-build
 WORKDIR /etc/linkding
 # install build dependencies
 COPY package.json package-lock.json ./
@@ -88,7 +90,7 @@ CMD ["./bootstrap.sh"]
 
 
 # Run on the native build platform, the downloaded extension is architecture-independent
-FROM --platform=$BUILDPLATFORM node:22-alpine AS ublock-build
+FROM --platform=$BUILDPLATFORM node:22.23.4-alpine AS ublock-build
 WORKDIR /etc/linkding
 COPY scripts/setup-ublock.sh .
 # Install necessary tools
