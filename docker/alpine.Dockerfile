@@ -21,7 +21,7 @@ FROM python:3.15.2-alpine3.24 AS build-deps
 RUN apk update && apk add alpine-sdk linux-headers libpq-dev pkgconfig icu-dev sqlite-dev libffi-dev openssl-dev pcre2-dev rust cargo
 WORKDIR /etc/linkding
 # install uv, use installer script for now as distroless images are not availabe for armv7
-ADD https://astral.sh/uv/0.8.13/install.sh /uv-installer.sh
+ADD https://astral.sh/uv/0.13.13/install.sh /uv-installer.sh
 RUN chmod +x /uv-installer.sh && /uv-installer.sh
 # install python dependencies
 COPY pyproject.toml uv.lock ./
