@@ -103,7 +103,6 @@ RUN apt-get install -y gnupg2 apt-transport-https ca-certificates && \
     apt-get update && apt-get install -y nodejs
 # install single-file-cli
 # pin transitive simple-cdp dependency, newer versions require Node >= 23 (CloseEvent global)
-# future note: Node 24 does not ship an arm/v7 build, drop latest-plus support for that platform at some point 
 RUN npm install -g single-file-cli@2.0.75 && \
     npm install --prefix "$(npm root -g)/single-file-cli" simple-cdp@1.8.6
 # copy uBlock
