@@ -27,23 +27,23 @@
             autocomplete="off">
         {% csrf_token %}
         {% if bookmark_list.bulk_edit_enabled %}
-          {% include 'bookmarks/bulk_edit_bar.html' %}
+          {% include "bookmarks/bulk_edit_bar.html" %}
         {% endif %}
-        <div id="bookmark-list-container">{% include 'bookmarks/bookmark_list.html' %}</div>
+        <div id="bookmark-list-container">{% include "bookmarks/bookmark_list.html" %}</div>
       </form>
     </main>
     {# Filters #}
     <div class="side-panel col-1 hide-md">
       {% if bundles %}
-        {% include 'bookmarks/bundle_section.html' %}
+        {% include "bookmarks/bundle_section.html" %}
       {% endif %}
       {% if user_list %}
-        {% include 'bookmarks/user_section.html' %}
+        {% include "bookmarks/user_section.html" %}
       {% endif %}
-      {% include 'bookmarks/tag_section.html' %}
+      {% include "bookmarks/tag_section.html" %}
     </div>
   </ld-bookmark-page>
 {% endblock %}
 {% block overlays %}
-  {% include 'bookmarks/details/modal.html' %}
+  {% include "bookmarks/details/modal.html" %}
 {% endblock %}

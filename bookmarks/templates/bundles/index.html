@@ -9,7 +9,7 @@
       <h1 id="main-heading">Bundles</h1>
       <a href="{% url 'linkding:bundles.new' %}" class="btn">Add bundle</a>
     </div>
-    {% include 'shared/messages.html' %}
+    {% include "shared/messages.html" %}
     {% if bundles %}
       <form action="{% url 'linkding:bundles.action' %}" method="post">
         {% csrf_token %}

@@ -3,12 +3,12 @@
     <div class="item-list assets">
       {% for asset in details.assets %}
         <div class="list-item" data-asset-id="{{ asset.id }}">
-          <div class="list-item-icon {{ asset.icon_classes }}">{% include 'bookmarks/details/asset_icon.html' %}</div>
+          <div class="list-item-icon {{ asset.icon_classes }}">{% include "bookmarks/details/asset_icon.html" %}</div>
           <div class="list-item-text {{ asset.text_classes }}">
             <span class="truncate">
               {{ asset.display_name }}
-              {% if asset.status == 'pending' %}(queued){% endif %}
-              {% if asset.status == 'failure' %}(failed){% endif %}
+              {% if asset.status == "pending" %}(queued){% endif %}
+              {% if asset.status == "failure" %}(failed){% endif %}
             </span>
             {% if asset.file_size %}<span class="filesize">{{ asset.file_size|filesizeformat }}</span>{% endif %}
           </div>

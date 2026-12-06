@@ -6,8 +6,8 @@
                     data-turbo-frame="details-modal">
     <div class="modal-overlay" data-close-modal></div>
     <div class="modal-container" role="dialog" aria-modal="true">
-      {% include 'shared/modal_header.html' with title=details.bookmark.resolved_title %}
-      <div class="modal-body">{% include 'bookmarks/details/form.html' %}</div>
+      {% include "shared/modal_header.html" with title=details.bookmark.resolved_title %}
+      <div class="modal-body">{% include "bookmarks/details/form.html" %}</div>
       {% if details.is_editable %}
         <div class="modal-footer">
           <div class="actions">

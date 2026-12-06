@@ -1,4 +1,4 @@
-{% extends 'shared/layout.html' %}
+{% extends "shared/layout.html" %}
 {% block head %}
   {% with page_title="Edit bookmark - Linkding" %}{{ block.super }}{% endwith %}
 {% endblock %}
@@ -12,7 +12,7 @@
         <form action="{% url 'linkding:bookmarks.edit' bookmark_id %}?return_url={{ return_url|urlencode }}"
               method="post"
               novalidate>
-          {% include 'bookmarks/form.html' %}
+          {% include "bookmarks/form.html" %}
         </form>
       </ld-form>
     </main>
