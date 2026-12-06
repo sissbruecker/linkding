@@ -21,8 +21,7 @@ useful properties compared to validating URLs up front:
 
 Which addresses are considered public is decided by the IANA special-purpose
 address registries, as implemented by the ``ipaddress`` module in the standard
-library. This requires Python 3.13 or newer, which correctly classifies
-IPv4-mapped IPv6 addresses.
+library.
 
 The guard can be relaxed through the ``LD_ALLOWED_INTERNAL_HOSTS`` setting, see
 the options documentation for details.
@@ -111,8 +110,6 @@ def is_public_address(address: IPAddress) -> bool:
     reserved for loopback, private networks, link-local, carrier-grade NAT,
     multicast, or other special purposes.
     """
-    # is_global and is_multicast classify IPv4-mapped IPv6 addresses by their
-    # embedded IPv4 address since Python 3.13
     if address.is_multicast:
         return False
     if any(address in network for network in _NON_PUBLIC_IPV6_NETWORKS):
@@ -127,7 +124,7 @@ class Allowlist:
     networks: list[IPNetwork] = field(default_factory=list)
 
     @staticmethod
-    def parse(value: str | None) -> "Allowlist":
+    def parse(value: str | None) -> Allowlist:
         allowlist = Allowlist()
         entries = [entry.strip().lower() for entry in (value or "").split(",")]
         for entry in entries:

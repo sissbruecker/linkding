@@ -119,21 +119,21 @@ def parse_timestamp(value: str):
 
     try:
         return datetime.datetime.fromtimestamp(timestamp, datetime.UTC)
-    except (OverflowError, ValueError, OSError):
+    except OverflowError, ValueError, OSError:
         pass
 
     # Value exceeds the max. allowed timestamp
     # Try parsing as microseconds
     try:
         return datetime.datetime.fromtimestamp(timestamp / 1000, datetime.UTC)
-    except (OverflowError, ValueError, OSError):
+    except OverflowError, ValueError, OSError:
         pass
 
     # Value exceeds the max. allowed timestamp
     # Try parsing as nanoseconds
     try:
         return datetime.datetime.fromtimestamp(timestamp / 1000000, datetime.UTC)
-    except (OverflowError, ValueError, OSError):
+    except OverflowError, ValueError, OSError:
         pass
 
     # Timestamp is out of range
@@ -209,5 +209,5 @@ def normalize_url(url: str) -> str:
             (scheme, netloc, path, parsed.params, query, fragment)
         )
 
-    except (ValueError, AttributeError):
+    except ValueError, AttributeError:
         return url
