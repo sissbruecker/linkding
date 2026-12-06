@@ -11,7 +11,7 @@ COPY bookmarks/styles ./bookmarks/styles
 RUN npm run build
 
 
-FROM python:3.13.7-alpine3.22 AS build-deps
+FROM python:3.15.2-alpine3.24 AS build-deps
 # Add required packages
 # alpine-sdk linux-headers pkgconfig: build Python packages from source
 # libpq-dev: build Postgres client from source
@@ -21,7 +21,7 @@ FROM python:3.13.7-alpine3.22 AS build-deps
 RUN apk update && apk add alpine-sdk linux-headers libpq-dev pkgconfig icu-dev sqlite-dev libffi-dev openssl-dev pcre2-dev rust cargo
 WORKDIR /etc/linkding
 # install uv, use installer script for now as distroless images are not availabe for armv7
-ADD https://astral.sh/uv/0.8.13/install.sh /uv-installer.sh
+ADD https://astral.sh/uv/0.13.13/install.sh /uv-installer.sh
 RUN chmod +x /uv-installer.sh && /uv-installer.sh
 # install python dependencies
 COPY pyproject.toml uv.lock ./
@@ -49,7 +49,7 @@ RUN wget https://www.sqlite.org/${SQLITE_RELEASE_YEAR}/sqlite-amalgamation-${SQL
     gcc -fPIC -shared icu.c `pkg-config --libs --cflags icu-uc icu-io` -o libicu.so
 
 
-FROM python:3.13.7-alpine3.22 AS linkding
+FROM python:3.15.2-alpine3.24 AS linkding
 LABEL org.opencontainers.image.source="https://github.com/sissbruecker/linkding"
 # install runtime dependencies
 RUN apk update && apk add bash curl icu libpq mailcap libssl3 pcre2
@@ -99,11 +99,9 @@ RUN apk add --no-cache curl jq unzip && \
 
 FROM linkding AS linkding-plus
 # install node, chromium
-RUN apk update && apk add nodejs npm chromium-swiftshader
+RUN apk update && apk add nodejs npm chromium chromium-swiftshader
 # install single-file-cli
-# pin transitive simple-cdp dependency, newer versions require Node >= 23 (CloseEvent global)
-RUN npm install -g single-file-cli@2.0.75 && \
-    npm install --prefix "$(npm root -g)/single-file-cli" simple-cdp@1.8.6
+RUN npm install -g single-file-cli@2.31.0
 # copy uBlock
 COPY --from=ublock-build /etc/linkding/uBOLite.chromium.mv3 uBOLite.chromium.mv3/
 # create chromium profile folder for user running background tasks and set permissions

@@ -3,7 +3,7 @@ name = "linkding"
 version = "1.47.0"
 description = "Self-hosted bookmark manager that is designed be to be minimal, fast, and easy to set up using Docker."
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "beautifulsoup4>=4.15.0",
     "bleach>=6.4.0",

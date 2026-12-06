@@ -11,7 +11,7 @@ COPY bookmarks/styles ./bookmarks/styles
 RUN npm run build
 
 
-FROM python:3.13.7-slim-trixie AS build-deps
+FROM python:3.15.2-slim-trixie AS build-deps
 # Add required packages
 # build-essential pkg-config: build Python packages from source
 # libpq-dev: build Postgres client from source
@@ -20,7 +20,7 @@ FROM python:3.13.7-slim-trixie AS build-deps
 RUN apt-get update && apt-get -y install build-essential pkg-config libpq-dev libicu-dev libsqlite3-dev libffi-dev libpcre2-dev wget unzip
 WORKDIR /etc/linkding
 # install uv, use installer script for now as distroless images are not availabe for armv7
-ADD https://astral.sh/uv/0.8.13/install.sh /uv-installer.sh
+ADD https://astral.sh/uv/0.13.13/install.sh /uv-installer.sh
 RUN chmod +x /uv-installer.sh && /uv-installer.sh
 # install python dependencies
 COPY pyproject.toml uv.lock ./
@@ -48,7 +48,7 @@ RUN wget https://www.sqlite.org/${SQLITE_RELEASE_YEAR}/sqlite-amalgamation-${SQL
     gcc -fPIC -shared icu.c `pkg-config --libs --cflags icu-uc icu-io` -o libicu.so
 
 
-FROM python:3.13.7-slim-trixie AS linkding
+FROM python:3.15.2-slim-trixie AS linkding
 LABEL org.opencontainers.image.source="https://github.com/sissbruecker/linkding"
 # install runtime dependencies
 RUN apt-get update && apt-get -y install media-types libpq-dev libicu-dev libssl3t64 libpcre2-8-0 curl
@@ -96,16 +96,13 @@ FROM linkding AS linkding-plus
 # install chromium
 RUN apt-get update && apt-get -y install chromium
 # install node
-ENV NODE_MAJOR=22
+ENV NODE_MAJOR=24
 RUN apt-get install -y gnupg2 apt-transport-https ca-certificates && \
     curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /usr/share/keyrings/nodesource.gpg && \
     echo "deb [signed-by=/usr/share/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list && \
     apt-get update && apt-get install -y nodejs
 # install single-file-cli
-# pin transitive simple-cdp dependency, newer versions require Node >= 23 (CloseEvent global)
-# future note: Node 24 does not ship an arm/v7 build, drop latest-plus support for that platform at some point 
-RUN npm install -g single-file-cli@2.0.75 && \
-    npm install --prefix "$(npm root -g)/single-file-cli" simple-cdp@1.8.6
+RUN npm install -g single-file-cli@2.31.0
 # copy uBlock
 COPY --from=ublock-build /etc/linkding/uBOLite.chromium.mv3 uBOLite.chromium.mv3/
 # create chromium profile folder for user running background tasks and set permissions

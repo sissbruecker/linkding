@@ -39,7 +39,7 @@ def bundle_read(request: HttpRequest, bundle_id: int | str):
 def bundle_write(request: HttpRequest, bundle_id: int | str):
     try:
         return BookmarkBundle.objects.get(pk=bundle_id, owner=request.user)
-    except (BookmarkBundle.DoesNotExist, ValueError):
+    except BookmarkBundle.DoesNotExist, ValueError:
         raise Http404("Bundle does not exist") from None
 
 
@@ -70,5 +70,5 @@ def toast_write(request: HttpRequest, toast_id: int | str):
 def api_token_write(request: HttpRequest, token_id: int | str):
     try:
         return ApiToken.objects.get(id=token_id, user=request.user)
-    except (ApiToken.DoesNotExist, ValueError):
+    except ApiToken.DoesNotExist, ValueError:
         raise Http404("API token does not exist") from None
