@@ -10,7 +10,10 @@ from bookmarks.tests.helpers import BookmarkFactoryMixin
 
 ENABLED_URL_VALIDATION_TEST_CASES = [
     ("thisisnotavalidurl", False),
-    ("http://domain", False),
+    ("http://domain", True),
+    ("https://rpi/admin", True),
+    ("http://raspberry:8080/admin?x=1", True),
+    ("http://-invalid", False),
     ("unknownscheme://domain.com", False),
     ("http://domain.com", True),
     ("http://www.domain.com", True),
@@ -21,6 +24,9 @@ ENABLED_URL_VALIDATION_TEST_CASES = [
 DISABLED_URL_VALIDATION_TEST_CASES = [
     ("thisisnotavalidurl", True),
     ("http://domain", True),
+    ("https://rpi/admin", True),
+    ("http://raspberry:8080/admin?x=1", True),
+    ("http://-invalid", True),
     ("unknownscheme://domain.com", True),
     ("http://domain.com", True),
     ("http://www.domain.com", True),
