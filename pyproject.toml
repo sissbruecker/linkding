@@ -22,7 +22,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "coverage>=7.18.0",
-    "cryptography>=50.0.0",
+    "cryptography>=51.0.1",
     "django-debug-toolbar>=6.1.0",
     "djlint>=1.36.4",
     "playwright>=1.62.0",
