@@ -1,0 +1,5 @@
+fail-on: none
+exclude:
+  - scripts/test-environments
+ignore-images:
+  - sissbruecker/linkding*
