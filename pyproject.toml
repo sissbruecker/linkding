@@ -5,7 +5,7 @@ description = "Self-hosted bookmark manager that is designed be to be minimal, f
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "beautifulsoup4>=4.14.3",
+    "beautifulsoup4>=4.15.0",
     "bleach>=6.4.0",
     "bleach-allowlist>=1.0.3",
     "django>=6.0.7",
