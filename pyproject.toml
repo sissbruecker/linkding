@@ -30,7 +30,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-django>=4.14.0",
     "pytest-xdist>=3.8.0",
-    "ruff>=0.14.10",
+    "ruff>=0.17.6",
 ]
 # For PostgreSQL support, use the binary release for development so that not
 # everyone needs to build from source. For production, use a separate dependency

@@ -30,9 +30,9 @@ class AssetServiceTestCase(TestCase, BookmarkFactoryMixin):
         self.mock_singlefile_create_snapshot = (
             self.mock_singlefile_create_snapshot_patcher.start()
         )
-        self.mock_singlefile_create_snapshot.side_effect = lambda url, filepath: (
-            Path(filepath).write_text(self.html_content)
-        )
+        self.mock_singlefile_create_snapshot.side_effect = lambda url, filepath: Path(
+            filepath
+        ).write_text(self.html_content)
 
         # Mock detect_content_type to return text/html by default
         self.mock_detect_content_type_patcher = mock.patch(
