@@ -833,6 +833,18 @@ class BookmarksApiTestCase(LinkdingApiTestCase, BookmarkFactoryMixin):
         url = reverse("linkding:bookmark-detail", args=[edited_bookmark.id])
         self.put(url, data, expected_status_code=status.HTTP_400_BAD_REQUEST)
 
+    def test_update_bookmark_should_prevent_duplicate_normalized_urls(self):
+        self.authenticate()
+        self.setup_bookmark(url="https://EXAMPLE.COM/path/?z=1&a=2")
+        edited_bookmark = self.setup_bookmark(url="https://example.com/edited")
+
+        data = {"url": "https://example.com/path?a=2&z=1"}
+        url = reverse("linkding:bookmark-detail", args=[edited_bookmark.id])
+        self.put(url, data, expected_status_code=status.HTTP_400_BAD_REQUEST)
+
+        edited_bookmark.refresh_from_db()
+        self.assertEqual(edited_bookmark.url, "https://example.com/edited")
+
     def test_patch_bookmark(self):
         self.authenticate()
         bookmark = self.setup_bookmark()
