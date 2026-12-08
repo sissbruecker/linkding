@@ -154,6 +154,16 @@ class BookmarkServiceTestCase(TestCase, BookmarkFactoryMixin):
         second_dupe.refresh_from_db()
         self.assertNotEqual(second_dupe.title, bookmark_data.title)
 
+    def test_create_should_not_merge_distinct_ipv6_urls(self):
+        first_bookmark = self.setup_bookmark(url="http://[::1]:8080/")
+        bookmark_data = Bookmark(url="http://[::1:8080]/", title="Second bookmark")
+        second_bookmark = create_bookmark(
+            bookmark_data, "", self.get_or_create_test_user()
+        )
+
+        self.assertEqual(Bookmark.objects.count(), 2)
+        self.assertNotEqual(first_bookmark.id, second_bookmark.id)
+
     def test_create_should_populate_url_normalized_field(self):
         bookmark_data = Bookmark(
             url="https://EXAMPLE.COM/path/?z=1&a=2",
