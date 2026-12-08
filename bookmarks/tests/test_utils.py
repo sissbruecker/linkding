@@ -266,6 +266,20 @@ class UtilsTestCase(TestCase):
                 result = normalize_url(original)
                 self.assertEqual(expected, result)
 
+    def test_normalize_url_ipv6_hosts(self):
+        test_cases = [
+            ("http://[::1]", "http://[::1]"),
+            ("http://[::1]/", "http://[::1]"),
+            ("http://[::1]:8080/path", "http://[::1]:8080/path"),
+            ("https://[2001:DB8::1]/Path/", "https://[2001:db8::1]/Path"),
+            ("http://user:pass@[::1]:8080", "http://user:pass@[::1]:8080"),
+        ]
+
+        for original, expected in test_cases:
+            with self.subTest(url=original):
+                result = normalize_url(original)
+                self.assertEqual(expected, result)
+
     def test_normalize_url_authentication_handling(self):
         test_cases = [
             ("https://user:pass@EXAMPLE.COM", "https://user:pass@example.com"),

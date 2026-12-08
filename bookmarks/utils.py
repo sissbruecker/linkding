@@ -182,7 +182,12 @@ def normalize_url(url: str) -> str:
         scheme = parsed.scheme.lower()
 
         # Normalize the netloc (domain) to lowercase
-        netloc = parsed.hostname.lower() if parsed.hostname else ""
+        hostname = parsed.hostname.lower() if parsed.hostname else ""
+        # urlparse strips the brackets that delimit IPv6 literals, so add them
+        # back before rebuilding the URL
+        if ":" in hostname:
+            hostname = f"[{hostname}]"
+        netloc = hostname
         if parsed.port:
             netloc += f":{parsed.port}"
         if parsed.username:
