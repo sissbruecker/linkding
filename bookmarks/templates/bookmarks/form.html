@@ -12,6 +12,7 @@
     {{ form.url.errors }}
     <div class="form-input-hint bookmark-exists">
       This URL is already bookmarked.
+      Originally bookmarked on <time></time>.
       The form has been pre-filled with the existing bookmark, and saving the form will update the existing bookmark.
     </div>
   </div>
@@ -101,6 +102,7 @@
       const sharedCheckbox = document.getElementById('{{ form.shared.id_for_label }}');
       const refreshButton = document.getElementById('refresh-button');
       const bookmarkExistsHint = document.querySelector('.form-input-hint.bookmark-exists');
+      const bookmarkDate = bookmarkExistsHint.querySelector('time');
       const editedBookmarkId = parseInt('{{ form.instance.id|default:0 }}');
       let isTitleModified = !!titleInput.value;
       let isDescriptionModified = !!descriptionInput.value;
@@ -151,7 +153,8 @@
               // defer getting the input until we need it
               const tagsInput = document.getElementById('{{ form.tag_string.id_for_label }}');
 
-              bookmarkExistsHint.style['display'] = 'block';
+              bookmarkDate.dateTime = existingBookmark.date_added;
+              bookmarkDate.textContent = new Date(existingBookmark.date_added).toLocaleDateString();
               notesDetails.open = !!existingBookmark.notes;
               updateInput(titleInput, existingBookmark.title);
               updateInput(descriptionInput, existingBookmark.description);

@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from unittest.mock import patch
 from urllib.parse import quote
 
@@ -90,7 +91,9 @@ class BookmarkFormE2ETestCase(LinkdingE2ETestCase):
         expect(description).to_have_value("Initial description")
 
     def test_create_should_check_for_existing_bookmark(self):
+        date_added = datetime(2020, 6, 15, 12, tzinfo=UTC)
         existing_bookmark = self.setup_bookmark(
+            added=date_added,
             title="Existing title",
             description="Existing description",
             notes="Existing notes",
@@ -104,7 +107,12 @@ class BookmarkFormE2ETestCase(LinkdingE2ETestCase):
         # Enter bookmarked URL
         page.get_by_label("URL").fill(existing_bookmark.url)
         # Already bookmarked hint should be visible
-        page.get_by_text("This URL is already bookmarked.").wait_for(timeout=2000)
+        hint = page.get_by_text("This URL is already bookmarked.")
+        expect(hint).to_be_visible()
+        expected_date = page.evaluate(
+            "(date) => new Date(date).toLocaleDateString()", date_added.isoformat()
+        )
+        expect(hint.locator("time")).to_have_text(expected_date)
         # Form should be pre-filled with data from existing bookmark
         self.assertEqual(
             existing_bookmark.title, page.get_by_label("Title").input_value()
