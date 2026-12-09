@@ -108,6 +108,15 @@ class ExporterTestCase(TestCase, BookmarkFactoryMixin):
         self.assertIn("Interesting notes about the &lt;style&gt; HTML element.", html)
         self.assertIn('TAGS="&quot;,&amp;"', html)
 
+    def test_escape_url(self):
+        bookmark = self.setup_bookmark(url='https://example.com/?q="quoted"&foo=bar')
+        html = exporter.export_netscape_html([bookmark])
+
+        self.assertIn(
+            'HREF="https://example.com/?q=&quot;quoted&quot;&amp;foo=bar"',
+            html,
+        )
+
     def test_handle_empty_values(self):
         bookmark = self.setup_bookmark()
         bookmark.title = ""
