@@ -515,6 +515,18 @@ class ImporterTestCase(TestCase, BookmarkFactoryMixin, ImportTestMixin):
         self.assertEqual(tags[0].name, "tag1")
         self.assertEqual(tags[1].name, "tag2")
 
+    def test_archive_marker_must_be_a_complete_tag(self):
+        test_html = self.render_html(
+            tags_html="""
+        <DT><A HREF="https://example.com/1" ADD_DATE="1" TAGS="linkding:bookmarks.archived-2025">Example</A>
+        """
+        )
+        import_netscape_html(test_html, self.get_or_create_test_user(), ImportOptions())
+
+        bookmark = Bookmark.objects.get(url="https://example.com/1")
+        self.assertFalse(bookmark.is_archived)
+        self.assertEqual(bookmark.tag_names, ["linkding:bookmarks.archived-2025"])
+
     def test_notes(self):
         # initial notes
         test_html = self.render_html(

@@ -1,4 +1,3 @@
-import contextlib
 from dataclasses import dataclass
 from html.parser import HTMLParser
 
@@ -64,8 +63,8 @@ class BookmarkParser(HTMLParser):
     def handle_start_a(self, attrs: dict[str, str]):
         vars(self).update(attrs)
         tag_names = parse_tag_string(self.tags)
-        archived = "linkding:bookmarks.archived" in self.tags
-        with contextlib.suppress(ValueError):
+        archived = "linkding:bookmarks.archived" in tag_names
+        if archived:
             tag_names.remove("linkding:bookmarks.archived")
 
         self.bookmark = NetscapeBookmark(
