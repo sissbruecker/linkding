@@ -1,3 +1,4 @@
+import datetime
 from unittest.mock import patch
 
 from django.test import TestCase
@@ -12,6 +13,21 @@ from bookmarks.utils import (
 
 
 class UtilsTestCase(TestCase):
+    @timezone.override("America/New_York")
+    def test_humanized_dates_use_local_day(self):
+        before_utc_midnight = datetime.datetime(2024, 1, 1, 23, 30, tzinfo=datetime.UTC)
+        after_utc_midnight = datetime.datetime(2024, 1, 2, 0, 30, tzinfo=datetime.UTC)
+        next_local_day = datetime.datetime(2024, 1, 2, 5, 30, tzinfo=datetime.UTC)
+
+        for humanize in (humanize_absolute_date, humanize_relative_date):
+            with self.subTest(humanize=humanize):
+                self.assertEqual(
+                    humanize(before_utc_midnight, after_utc_midnight), "Today"
+                )
+                self.assertEqual(
+                    humanize(after_utc_midnight, next_local_day), "Yesterday"
+                )
+
     def test_humanize_absolute_date(self):
         test_cases = [
             (

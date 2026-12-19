@@ -501,7 +501,9 @@ class BookmarkListTemplateTest(TestCase, BookmarkFactoryMixin, HtmlTestMixin):
             "https://web.archive.org/web/20210811214511/https://wanikani.com/",
         )
         html = self.render_template()
-        formatted_date = formats.date_format(bookmark.date_added, "SHORT_DATE_FORMAT")
+        formatted_date = formats.date_format(
+            timezone.localtime(bookmark.date_added), "SHORT_DATE_FORMAT"
+        )
 
         self.assertWebArchiveLink(
             html, formatted_date, bookmark.web_archive_snapshot_url
@@ -516,18 +518,19 @@ class BookmarkListTemplateTest(TestCase, BookmarkFactoryMixin, HtmlTestMixin):
 
         self.assertWebArchiveLink(html, "1 week ago", bookmark.web_archive_snapshot_url)
 
+    @timezone.override("Asia/Tokyo")
     def test_should_render_generated_web_archive_link_without_saved_snapshot_url(self):
         user = self.get_or_create_test_user()
         user.profile.bookmark_date_display = UserProfile.BOOKMARK_DATE_DISPLAY_ABSOLUTE
         user.profile.save()
 
         date_added = timezone.datetime(2023, 8, 11, 21, 45, 11, tzinfo=datetime.UTC)
-        bookmark = self.setup_bookmark(
-            url="https://example.com/article", added=date_added
-        )
+        self.setup_bookmark(url="https://example.com/article", added=date_added)
 
         html = self.render_template()
-        formatted_date = formats.date_format(bookmark.date_added, "SHORT_DATE_FORMAT")
+        formatted_date = formats.date_format(
+            datetime.date(2023, 8, 12), "SHORT_DATE_FORMAT"
+        )
 
         self.assertWebArchiveLink(
             html,
@@ -587,7 +590,9 @@ class BookmarkListTemplateTest(TestCase, BookmarkFactoryMixin, HtmlTestMixin):
         bookmark.save()
 
         html = self.render_template()
-        formatted_date = formats.date_format(bookmark.date_added, "SHORT_DATE_FORMAT")
+        formatted_date = formats.date_format(
+            timezone.localtime(bookmark.date_added), "SHORT_DATE_FORMAT"
+        )
         snapshot_url = reverse(
             "linkding:assets.view", args=[bookmark.latest_snapshot.id]
         )

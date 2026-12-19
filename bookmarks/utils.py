@@ -63,8 +63,8 @@ def _calculate_date_delta(
 def humanize_absolute_date(
     value: datetime.datetime, now: datetime.datetime | None = None
 ):
-    if not now:
-        now = timezone.now()
+    value = timezone.template_localtime(value)
+    now = timezone.template_localtime(now or timezone.now())
     delta = _calculate_date_delta(now, value)
     yesterday = now - datetime.timedelta(days=1)
 
@@ -83,8 +83,8 @@ def humanize_absolute_date(
 def humanize_relative_date(
     value: datetime.datetime, now: datetime.datetime | None = None
 ):
-    if not now:
-        now = timezone.now()
+    value = timezone.template_localtime(value)
+    now = timezone.template_localtime(now or timezone.now())
     delta = _calculate_date_delta(now, value)
 
     if delta.years > 0:
