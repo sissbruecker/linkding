@@ -752,6 +752,20 @@ class BookmarkServiceTestCase(TestCase, BookmarkFactoryMixin):
         self.assertCountEqual(bookmark2.tags.all(), [])
         self.assertCountEqual(bookmark3.tags.all(), [])
 
+    def test_untag_bookmarks_should_not_create_missing_tags(self):
+        tag1 = self.setup_tag()
+        bookmark1 = self.setup_bookmark(tags=[tag1])
+
+        untag_bookmarks(
+            [bookmark1.id],
+            f"{tag1.name},typo-tag",
+            self.get_or_create_test_user(),
+        )
+
+        bookmark1.refresh_from_db()
+        self.assertCountEqual(bookmark1.tags.all(), [])
+        self.assertFalse(Tag.objects.filter(name="typo-tag").exists())
+
     def test_mark_bookmarks_as_read(self):
         bookmark1 = self.setup_bookmark(unread=True)
         bookmark2 = self.setup_bookmark(unread=True)

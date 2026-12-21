@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from bookmarks.models import Bookmark, User, parse_tag_string
 from bookmarks.services import auto_tagging, tasks, website_loader
-from bookmarks.services.tags import get_or_create_tags
+from bookmarks.services.tags import get_existing_tags, get_or_create_tags
 
 logger = logging.getLogger(__name__)
 
@@ -149,7 +149,7 @@ def untag_bookmarks(bookmark_ids: [int | str], tag_string: str, current_user: Us
         owner=current_user, id__in=sanitized_bookmark_ids
     ).values_list("id", flat=True)
     tag_names = parse_tag_string(tag_string)
-    tags = get_or_create_tags(tag_names, current_user)
+    tags = get_existing_tags(tag_names, current_user)
 
     BookmarkToTagRelationShip = Bookmark.tags.through
     for tag in tags:
