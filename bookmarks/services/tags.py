@@ -2,12 +2,22 @@ import logging
 import operator
 
 from django.contrib.auth.models import User
+from django.db.models import Q
 from django.utils import timezone
 
 from bookmarks.models import Tag
 from bookmarks.utils import unique
 
 logger = logging.getLogger(__name__)
+
+
+def get_existing_tags(tag_names: list[str], user: User):
+    if not tag_names:
+        return []
+    query = Q()
+    for tag_name in tag_names:
+        query |= Q(name__iexact=tag_name)
+    return list(Tag.objects.filter(query, owner=user))
 
 
 def get_or_create_tags(tag_names: list[str], user: User):
