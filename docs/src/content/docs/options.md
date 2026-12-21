@@ -67,6 +67,27 @@ Values: `True`, `False` | Default = `False`
 Completely disables URL validation for bookmarks.
 This can be useful if you intend to store non fully qualified domain name URLs, such as network paths, or you want to store URLs that use another protocol than `http` or `https`.
 
+### `LD_CONTEXT_DEV_API_KEY`
+
+Values: `String` | Default = None
+
+If the usual website lookup misses a title or description, a superuser can ask
+[Context.dev](https://docs.context.dev/api-reference/web-scraping/scrape) to read
+the public page. Set your own API key in the server environment and restart
+linkding. All superusers on this instance can spend credits from this account.
+
+1. In **New bookmark**, enter a new public URL such as `https://www.python.org/`.
+2. Wait for the usual lookup. If both fields are populated, clear one to try the alternative.
+3. Select **Fill missing details with Context.dev**. Review the suggested text and save.
+   Fields that already contain text stay unchanged.
+
+Only this action sends the URL to Context.dev. Use a public HTTPS address without
+credentials, a port, query parameters or a fragment. Never submit private paths
+or links containing access tokens. Notes, tags and form text stay in linkding.
+If the lookup fails, you can still fill in the details yourself.
+
+Remove the key and restart linkding to disable this option. Saved bookmarks keep their text.
+
 ### `LD_ALLOWED_INTERNAL_HOSTS`
 
 Values: `String` | Default = None

@@ -10,6 +10,13 @@
       <i class="form-icon loading"></i>
     </div>
     {{ form.url.errors }}
+    {% if context_metadata_available %}
+      <div id="context-metadata" hidden>
+        <button class="btn btn-link suffix-button" type="button">Fill missing details with Context.dev</button>
+        <div class="form-input-hint">Sends this URL to Context.dev and may use credits. Only use public HTTPS pages without private information.</div>
+        <div role="status"></div>
+      </div>
+    {% endif %}
     <div class="form-input-hint bookmark-exists">
       This URL is already bookmarked.
       The form has been pre-filled with the existing bookmark, and saving the form will update the existing bookmark.
@@ -125,8 +132,59 @@
         input.checked = value;
       }
 
+      const contextMetadata = document.getElementById('context-metadata');
+      if (contextMetadata) {
+        const button = contextMetadata.querySelector('button');
+        const status = contextMetadata.querySelector('[role=status]');
+        let lookup;
+        urlInput.addEventListener('input', () => {
+          lookup?.abort();
+          contextMetadata.hidden = true;
+          status.textContent = '';
+        });
+        button.addEventListener('click', async () => {
+          if (titleInput.value && descriptionInput.value) {
+            status.textContent = 'Both fields are filled. Clear a field first to replace it.';
+            return;
+          }
+          const url = urlInput.value;
+          button.disabled = true;
+          lookup = new AbortController();
+          status.textContent = 'Looking up details…';
+          try {
+            const response = await fetch("{% url 'linkding:bookmarks.context_metadata' %}", {
+              method: 'POST',
+              signal: lookup.signal,
+              body: new URLSearchParams({
+                url,
+                csrfmiddlewaretoken: urlInput.form.elements.csrfmiddlewaretoken.value,
+              }),
+            });
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            if (urlInput.value !== url || contextMetadata.hidden) return;
+            if (!titleInput.value && data.title) {
+              updateInput(titleInput, data.title);
+              isTitleModified = false;
+            }
+            if (!descriptionInput.value && data.description) {
+              updateInput(descriptionInput, data.description);
+              isDescriptionModified = false;
+            }
+            status.textContent = 'Lookup complete. Check the details before saving.';
+          } catch {
+            if (!lookup.signal.aborted) {
+              status.textContent = 'Could not fetch details for this URL. You can still save the bookmark.';
+            }
+          } finally {
+            button.disabled = false;
+          }
+        });
+      }
+
       function checkUrl() {
         if (!urlInput.value) {
+          toggleLoadingIcon(urlInput, false);
           return;
         }
 
@@ -137,6 +195,7 @@
         fetch(requestUrl)
           .then(response => response.json())
           .then(data => {
+            if (websiteUrl !== encodeURIComponent(urlInput.value)) return;
             const metadata = data.metadata;
             toggleLoadingIcon(urlInput, false);
 
@@ -167,6 +226,11 @@
               if (!isDescriptionModified) {
                 updateInput(descriptionInput, metadata.description);
               }
+            }
+
+            if (contextMetadata) {
+              contextMetadata.hidden = !!existingBookmark ||
+                !/^https:\/\/[^?#@]+$/i.test(urlInput.value);
             }
 
             // Preview auto tags
