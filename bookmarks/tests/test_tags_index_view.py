@@ -192,6 +192,22 @@ class TagsIndexViewTestCase(TestCase, BookmarkFactoryMixin, HtmlTestMixin):
 
         self.assertOrderedRows(response, [tag_c, tag_b, tag_a])
 
+    def test_sort_by_name_ignores_case(self):
+        tag_recipe = self.setup_tag(name="Recipe")
+        tag_animals = self.setup_tag(name="animals")
+        tag_blog = self.setup_tag(name="blog")
+        tag_rss = self.setup_tag(name="rss")
+
+        response = self.client.get(reverse("linkding:tags.index") + "?sort=name-asc")
+        self.assertOrderedRows(
+            response, [tag_animals, tag_blog, tag_recipe, tag_rss]
+        )
+
+        response = self.client.get(reverse("linkding:tags.index") + "?sort=name-desc")
+        self.assertOrderedRows(
+            response, [tag_rss, tag_recipe, tag_blog, tag_animals]
+        )
+
     def test_sort_by_bookmark_count_ascending(self):
         tag_few = self.setup_tag(name="few_bookmarks")
         tag_many = self.setup_tag(name="many_bookmarks")

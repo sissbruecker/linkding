@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count
+from django.db.models.functions import Lower
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -31,13 +32,13 @@ def tags_index(request: HttpRequest):
     )
 
     if sort == "name-desc":
-        tags_queryset = tags_queryset.order_by("-name")
+        tags_queryset = tags_queryset.order_by(Lower("name").desc(), "name")
     elif sort == "count-asc":
-        tags_queryset = tags_queryset.order_by("bookmark_count", "name")
+        tags_queryset = tags_queryset.order_by("bookmark_count", Lower("name"), "name")
     elif sort == "count-desc":
-        tags_queryset = tags_queryset.order_by("-bookmark_count", "name")
+        tags_queryset = tags_queryset.order_by("-bookmark_count", Lower("name"), "name")
     else:  # Default: name-asc
-        tags_queryset = tags_queryset.order_by("name")
+        tags_queryset = tags_queryset.order_by(Lower("name"), "name")
     total_tags = tags_queryset.count()
 
     if search:
