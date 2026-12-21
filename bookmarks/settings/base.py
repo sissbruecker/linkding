@@ -166,6 +166,9 @@ LD_DISABLE_URL_VALIDATION = os.getenv("LD_DISABLE_URL_VALIDATION", False) in (
 # Parsed by bookmarks.services.http_client
 LD_ALLOWED_INTERNAL_HOSTS = os.getenv("LD_ALLOWED_INTERNAL_HOSTS", "")
 
+# Optional public page metadata lookup in the new bookmark form
+LD_CONTEXT_DEV_API_KEY = os.getenv("LD_CONTEXT_DEV_API_KEY", "")
+
 # Background task enabled setting
 LD_DISABLE_BACKGROUND_TASKS = os.getenv("LD_DISABLE_BACKGROUND_TASKS", False) in (
     True,

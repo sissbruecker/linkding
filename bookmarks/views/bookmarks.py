@@ -7,9 +7,12 @@ from django.http import (
     HttpResponseBadRequest,
     HttpResponseForbidden,
     HttpResponseRedirect,
+    JsonResponse,
 )
 from django.shortcuts import render
 from django.urls import reverse
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
 
 from bookmarks import queries, utils
 from bookmarks.forms import BookmarkForm
@@ -18,7 +21,7 @@ from bookmarks.models import (
     BookmarkSearch,
 )
 from bookmarks.services import assets as asset_actions
-from bookmarks.services import tasks
+from bookmarks.services import contextdev, tasks
 from bookmarks.services.bookmarks import (
     archive_bookmark,
     archive_bookmarks,
@@ -229,9 +232,33 @@ def new(request: HttpRequest):
             return HttpResponseRedirect(reverse("linkding:bookmarks.index"))
 
     status = 422 if request.method == "POST" and not form.is_valid() else 200
-    context = {"form": form, "return_url": reverse("linkding:bookmarks.index")}
+    context = {
+        "form": form,
+        "return_url": reverse("linkding:bookmarks.index"),
+        "context_metadata_available": contextdev.available(request.user),
+    }
 
     return render(request, "bookmarks/new.html", context, status=status)
+
+
+@login_required
+@require_POST
+@never_cache
+def context_metadata(request: HttpRequest):
+    if not contextdev.available(request.user):
+        return HttpResponseForbidden()
+    url = request.POST.get("url", "")
+    if (
+        len(url) > 2048
+        or not url.isprintable()
+        or Bookmark.query_existing(request.user, url).exists()
+        or not contextdev.public_url(url)
+    ):
+        return HttpResponseBadRequest()
+    metadata = contextdev.load_metadata(url)
+    if not metadata:
+        return JsonResponse({}, status=502)
+    return JsonResponse(metadata)
 
 
 @login_required

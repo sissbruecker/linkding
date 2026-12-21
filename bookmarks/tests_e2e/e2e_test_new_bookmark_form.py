@@ -5,7 +5,7 @@ from django.urls import reverse
 from playwright.sync_api import expect
 
 from bookmarks.models import Bookmark
-from bookmarks.services import website_loader
+from bookmarks.services import contextdev, website_loader
 from bookmarks.tests_e2e.helpers import LinkdingE2ETestCase
 
 mock_website_metadata = website_loader.WebsiteMetadata(
@@ -27,6 +27,70 @@ class BookmarkFormE2ETestCase(LinkdingE2ETestCase):
     def tearDown(self) -> None:
         self.website_loader_patch.stop()
         super().tearDown()
+
+    def test_context_metadata_requires_click_and_only_fills_empty_fields(self):
+        self.user.is_superuser = True
+        self.user.save()
+        self.enterContext(self.settings(LD_CONTEXT_DEV_API_KEY="test-only-key"))
+        self.enterContext(patch.object(contextdev, "public_url", return_value=True))
+        lookup = self.enterContext(patch.object(contextdev, "load_metadata"))
+        lookup.return_value = {"title": "Suggested", "description": "From page"}
+
+        page = self.open(reverse("linkding:bookmarks.new"))
+        url = page.get_by_label("URL")
+        title = page.get_by_label("Title")
+        description = page.get_by_label("Description")
+        button = page.get_by_role(
+            "button", name="Fill missing details with Context.dev"
+        )
+        url.fill("https://example.com/")
+        expect(button).to_be_visible()
+        expect(title).to_have_value("Example Domain")
+        button.click()
+        expect(page.get_by_text("Both fields are filled.", exact=False)).to_be_visible()
+        lookup.assert_not_called()
+
+        title.fill("My title")
+        description.fill("")
+        button.click()
+        expect(description).to_have_value("From page")
+        expect(title).to_have_value("My title")
+        lookup.assert_called_once_with("https://example.com/")
+
+        lookup.return_value = None
+        description.fill("")
+        button.click()
+        expect(page.get_by_text("Could not fetch details", exact=False)).to_be_visible()
+        expect(title).to_have_value("My title")
+        expect(description).to_have_value("")
+        url.fill("https://example.com/?token=private")
+        expect(button).to_be_hidden()
+
+    def test_context_metadata_after_local_lookup_returns_no_title_or_description(self):
+        self.user.is_superuser = True
+        self.user.save()
+        self.enterContext(self.settings(LD_CONTEXT_DEV_API_KEY="test-only-key"))
+        self.website_loader_mock.return_value = website_loader.WebsiteMetadata(
+            url="https://example.com/",
+            title=None,
+            description=None,
+            preview_image=None,
+        )
+        self.enterContext(patch.object(contextdev, "public_url", return_value=True))
+        lookup = self.enterContext(patch.object(contextdev, "load_metadata"))
+        lookup.return_value = {"title": "Example", "description": "New details"}
+
+        page = self.open(reverse("linkding:bookmarks.new"))
+        page.get_by_label("URL").fill("https://example.com/")
+        button = page.get_by_role(
+            "button", name="Fill missing details with Context.dev"
+        )
+        expect(button).to_be_visible()
+        lookup.assert_not_called()
+        button.click()
+        expect(page.get_by_label("Title")).to_have_value("Example")
+        expect(page.get_by_label("Description")).to_have_value("New details")
+        lookup.assert_called_once_with("https://example.com/")
 
     def test_enter_url_prefills_title_and_description(self):
         page = self.open(reverse("linkding:bookmarks.new"))

@@ -39,6 +39,11 @@ urlpatterns = [
         name="bookmarks.shared.action",
     ),
     path("bookmarks/new", bookmarks_views.new, name="bookmarks.new"),
+    path(
+        "bookmarks/context-metadata",
+        bookmarks_views.context_metadata,
+        name="bookmarks.context_metadata",
+    ),
     path("bookmarks/close", bookmarks_views.close, name="bookmarks.close"),
     path(
         "bookmarks/<int:bookmark_id>/edit", bookmarks_views.edit, name="bookmarks.edit"
