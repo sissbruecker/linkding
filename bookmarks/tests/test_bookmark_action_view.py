@@ -779,6 +779,55 @@ class BookmarkActionViewTestCase(
         self.assertTrue(Bookmark.objects.get(id=bookmark2.id).is_archived)
         self.assertTrue(Bookmark.objects.get(id=bookmark3.id).is_archived)
 
+    def test_bulk_replace(self):
+        old_tag = self.setup_tag(name="old_tag")
+        new_tag = self.setup_tag(name="new_tag")
+        bookmark1 = self.setup_bookmark(tags=[old_tag])
+        bookmark2 = self.setup_bookmark(tags=[old_tag])
+
+        self.client.post(
+            reverse("linkding:bookmarks.index.action"),
+            {
+                "bulk_action": ["bulk_replace"],
+                "bulk_execute": [""],
+                "bulk_old_tag_name": ["old_tag"],
+                "bulk_new_tag_name": ["new_tag"],
+                "bookmark_id": [str(bookmark1.id), str(bookmark2.id)],
+            },
+        )
+
+        bookmark1.refresh_from_db()
+        bookmark2.refresh_from_db()
+
+        self.assertCountEqual(bookmark1.tags.all(), [new_tag])
+        self.assertCountEqual(bookmark2.tags.all(), [new_tag])
+
+    def test_bulk_replace_select_across_respects_search_query(self):
+        old_tag = self.setup_tag(name="old_tag")
+        new_tag = self.setup_tag(name="new_tag")
+        matching1 = self.setup_bookmark(title="Python Docs", tags=[old_tag])
+        matching2 = self.setup_bookmark(title="Python Tutorial", tags=[old_tag])
+        non_matching = self.setup_bookmark(title="Rust Docs", tags=[old_tag])
+
+        self.client.post(
+            reverse("linkding:bookmarks.index.action") + "?q=python",
+            {
+                "bulk_action": ["bulk_replace"],
+                "bulk_execute": [""],
+                "bulk_select_across": ["on"],
+                "bulk_old_tag_name": ["old_tag"],
+                "bulk_new_tag_name": ["new_tag"],
+            },
+        )
+
+        matching1.refresh_from_db()
+        matching2.refresh_from_db()
+        non_matching.refresh_from_db()
+
+        self.assertCountEqual(matching1.tags.all(), [new_tag])
+        self.assertCountEqual(matching2.tags.all(), [new_tag])
+        self.assertCountEqual(non_matching.tags.all(), [old_tag])
+
     def test_bulk_select_across_ignores_page(self):
         self.setup_numbered_bookmarks(100)
 

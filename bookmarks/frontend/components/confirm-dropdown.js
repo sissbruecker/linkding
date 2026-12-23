@@ -88,7 +88,18 @@ class ConfirmDropdown extends LitElement {
   }
 
   confirm() {
-    this.button.closest("form").requestSubmit(this.button);
+    const button = this.button;
+    if (button.dataset.confirmAction) {
+      this.close();
+      button.dispatchEvent(
+        new CustomEvent("confirm:submit", {
+          bubbles: true,
+          detail: { button },
+        }),
+      );
+      return;
+    }
+    button.closest("form").requestSubmit(button);
     this.close();
   }
 

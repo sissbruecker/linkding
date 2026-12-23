@@ -15,14 +15,11 @@ def get_or_create_tags(tag_names: list[str], user: User):
     return unique(tags, operator.attrgetter("id"))
 
 
-def get_or_create_tag(name: str, user: User):
+def get_tag(name: str, user: User) -> Tag | None:
     try:
         return Tag.objects.get(name__iexact=name, owner=user)
     except Tag.DoesNotExist:
-        tag = Tag(name=name, owner=user)
-        tag.date_added = timezone.now()
-        tag.save()
-        return tag
+        return None
     except Tag.MultipleObjectsReturned:
         # Legacy databases might contain duplicate tags with different capitalization
         first_tag = Tag.objects.filter(name__iexact=name, owner=user).first()
@@ -34,3 +31,14 @@ def get_or_create_tag(name: str, user: User):
         )
         logger.error(message)
         return first_tag
+
+
+def get_or_create_tag(name: str, user: User):
+    tag = get_tag(name, user)
+    if tag is not None:
+        return tag
+
+    new_tag = Tag(name=name, owner=user)
+    new_tag.date_added = timezone.now()
+    new_tag.save()
+    return new_tag
