@@ -1,18 +1,22 @@
 import urllib.parse
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import DatabaseError
 from django.db.models import QuerySet
 from django.http import (
+    HttpResponse,
     HttpResponseBadRequest,
     HttpResponseForbidden,
     HttpResponseRedirect,
 )
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils.html import format_html
 
 from bookmarks import queries, utils
-from bookmarks.forms import BookmarkForm
+from bookmarks.forms import BookmarkBulkReplaceTagForm, BookmarkForm
 from bookmarks.models import (
     Bookmark,
     BookmarkSearch,
@@ -27,6 +31,7 @@ from bookmarks.services.bookmarks import (
     mark_bookmarks_as_read,
     mark_bookmarks_as_unread,
     refresh_bookmarks_metadata,
+    replace_tag_bookmarks,
     share_bookmarks,
     tag_bookmarks,
     unarchive_bookmark,
@@ -317,7 +322,7 @@ def index_action(request: HttpRequest):
     query = queries.query_bookmarks(request.user, request.user_profile, search)
 
     response = handle_action(request, query)
-    if response:
+    if response is not None:
         return response
 
     if turbo.accept(request):
@@ -334,7 +339,7 @@ def archived_action(request: HttpRequest):
     query = queries.query_archived_bookmarks(request.user, request.user_profile, search)
 
     response = handle_action(request, query)
-    if response:
+    if response is not None:
         return response
 
     if turbo.accept(request):
@@ -349,7 +354,7 @@ def shared_action(request: HttpRequest):
         return HttpResponseBadRequest("View does not support bulk actions")
 
     response = handle_action(request)
-    if response:
+    if response is not None:
         return response
 
     if turbo.accept(request):
@@ -382,7 +387,7 @@ def handle_action(request: HttpRequest, query: QuerySet[Bookmark] = None):
         return update_state(request, request.POST["update_state"])
 
     # Bulk actions
-    if "bulk_execute" in request.POST:
+    if "bulk_execute" in request.POST or "bulk_replace_confirm" in request.POST:
         if query is None:
             raise ValueError("Query must be provided for bulk actions")
 
@@ -408,6 +413,8 @@ def handle_action(request: HttpRequest, query: QuerySet[Bookmark] = None):
         if bulk_action == "bulk_untag":
             tag_string = convert_tag_string(request.POST["bulk_tag_string"])
             return untag_bookmarks(bookmark_ids, tag_string, request.user)
+        if bulk_action == "bulk_replace":
+            return _handle_bulk_replace(request, bookmark_ids)
         if bulk_action == "bulk_read":
             return mark_bookmarks_as_read(bookmark_ids, request.user)
         if bulk_action == "bulk_unread":
@@ -420,6 +427,178 @@ def handle_action(request: HttpRequest, query: QuerySet[Bookmark] = None):
             return refresh_bookmarks_metadata(bookmark_ids, request.user)
         if bulk_action == "bulk_snapshot":
             return create_html_snapshots(bookmark_ids, request.user)
+
+
+def _handle_bulk_replace(request: HttpRequest, bookmark_ids) -> HttpResponse | None:
+    form = BookmarkBulkReplaceTagForm(request.user, request.POST)
+    if not form.is_valid():
+        return _render_bulk_replace_feedback(
+            request,
+            status=422,
+            toast_class="toast-error",
+            error_fields=form.errors,
+            message=_format_form_errors(form.errors),
+        )
+
+    old_tag_name = form.cleaned_data["bulk_old_tag_name"]
+    new_tag_name = form.cleaned_data["bulk_new_tag_name"]
+
+    try:
+        success, updated_count = replace_tag_bookmarks(
+            list(bookmark_ids), old_tag_name, new_tag_name, request.user
+        )
+    except DatabaseError:
+        return _render_bulk_replace_feedback(
+            request,
+            status=500,
+            toast_class="toast-error",
+            error_fields={},
+            message="Failed to replace tag due to a database error. No bookmarks were modified.",
+        )
+
+    if not success:
+        return _render_bulk_replace_feedback(
+            request,
+            status=422,
+            toast_class="toast-error",
+            error_fields={"old_tag_name": [f'Tag "{old_tag_name}" does not exist.']},
+            message=f'Tag "{old_tag_name}" does not exist.',
+        )
+
+    if updated_count == 0:
+        feedback_msg = (
+            f'No matching bookmarks had tag "{old_tag_name}". '
+            f'No changes were made and "{new_tag_name}" was not created.'
+        )
+    elif updated_count == 1:
+        feedback_msg = (
+            f'Replaced tag "{old_tag_name}" with "{new_tag_name}" on 1 bookmark.'
+        )
+    else:
+        feedback_msg = (
+            f'Replaced tag "{old_tag_name}" with "{new_tag_name}" '
+            f"on {updated_count} bookmarks."
+        )
+
+    return _render_bulk_replace_feedback(
+        request,
+        status=200,
+        toast_class="toast-success",
+        error_fields={},
+        message=feedback_msg,
+        include_messages=True,
+    )
+
+
+def _format_form_errors(errors: dict[str, list[str]]) -> str:
+    parts = []
+    for field_name, field_errors in errors.items():
+        label = (
+            "Existing tag" if field_name == "bulk_old_tag_name" else "Replacement tag"
+        )
+        for err in field_errors:
+            parts.append(f"{label}: {err}")
+    return " ".join(parts) if parts else "Invalid tag replacement input."
+
+
+def _render_bulk_replace_feedback(
+    request: HttpRequest,
+    status: int,
+    toast_class: str,
+    error_fields: dict,
+    message: str,
+    include_messages: bool = False,
+) -> HttpResponse:
+    if include_messages:
+        messages.success(request, message)
+
+    toast_html = format_html(
+        '<turbo-stream action="update" target="bulk-replace-toast"><template>'
+        '<div class="toast {}" role="alert">{}</div>'
+        "</template></turbo-stream>",
+        toast_class,
+        message,
+    )
+
+    old_errors = error_fields.get("bulk_old_tag_name") or error_fields.get(
+        "old_tag_name"
+    )
+    if old_errors:
+        toast_html += '<turbo-stream action="replace" target="bulk-replace-error-old" method="morph"><template>'
+        toast_html += format_html(
+            '<p id="bulk-replace-error-old" class="form-input-hint is-error">{}</p>',
+            old_errors[0],
+        )
+        toast_html += "</template></turbo-stream>"
+    else:
+        toast_html += (
+            '<turbo-stream action="update" target="bulk-replace-error-old"><template>'
+            "</template></turbo-stream>"
+        )
+
+    new_errors = error_fields.get("bulk_new_tag_name") or error_fields.get(
+        "new_tag_name"
+    )
+    if new_errors:
+        toast_html += '<turbo-stream action="replace" target="bulk-replace-error-new" method="morph"><template>'
+        toast_html += format_html(
+            '<p id="bulk-replace-error-new" class="form-input-hint is-error">{}</p>',
+            new_errors[0],
+        )
+        toast_html += "</template></turbo-stream>"
+    else:
+        toast_html += (
+            '<turbo-stream action="update" target="bulk-replace-error-new"><template>'
+            "</template></turbo-stream>"
+        )
+
+    if status == 200 and turbo.accept(request):
+        search = BookmarkSearch.from_request(
+            request, request.GET, request.user_profile.search_preferences
+        )
+        if (
+            request.resolver_match
+            and request.resolver_match.url_name == "bookmarks.archived.action"
+        ):
+            bookmark_list = contexts.ArchivedBookmarkListContext(request, search)
+            tag_cloud = contexts.ArchivedTagCloudContext(request, search)
+            details = contexts.get_details_context(
+                request, contexts.ArchivedBookmarkDetailsContext
+            )
+        else:
+            bookmark_list = contexts.ActiveBookmarkListContext(request, search)
+            tag_cloud = contexts.ActiveTagCloudContext(request, search)
+            details = contexts.get_details_context(
+                request, contexts.ActiveBookmarkDetailsContext
+            )
+        return turbo.stream(
+            turbo.update(
+                request,
+                "bookmark-list-container",
+                "bookmarks/bookmark_list.html",
+                {"bookmark_list": bookmark_list},
+            ),
+            turbo.update(
+                request,
+                "tag-cloud-container",
+                "bookmarks/tag_cloud.html",
+                {"tag_cloud": tag_cloud},
+            ),
+            turbo.replace(
+                request,
+                "details-modal",
+                "bookmarks/details/modal.html",
+                {"details": details},
+                method="morph",
+            ),
+            toast_html,
+        )
+
+    return HttpResponse(
+        turbo.stream(toast_html).content,
+        status=200,
+        content_type="text/vnd.turbo-stream.html",
+    )
 
 
 @login_required

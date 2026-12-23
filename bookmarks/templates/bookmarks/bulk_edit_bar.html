@@ -1,4 +1,4 @@
-{% load shared %}
+{% load static shared %}
 {% htmlmin %}
 <div class="bulk-edit-bar">
   <label class="form-checkbox bulk-edit-checkbox all">
@@ -15,6 +15,7 @@
     <option value="bulk_delete">Delete</option>
     <option value="bulk_tag">Add tags</option>
     <option value="bulk_untag">Remove tags</option>
+    <option value="bulk_replace">Replace tag</option>
     <option value="bulk_read">Mark as read</option>
     <option value="bulk_unread">Mark as unread</option>
     {% if request.user_profile.enable_sharing %}
@@ -39,5 +40,52 @@
     <i class="form-icon"></i>
     All <span class="total">{{ bookmark_list.bookmarks_total }}</span> bookmarks
   </label>
+  <ld-bulk-replace-modal class="modal bulk-replace-modal" hidden>
+    <div class="modal-overlay" data-close-modal></div>
+    <div class="modal-container" role="dialog" aria-labelledby="bulk-replace-title">
+      <div class="modal-header">
+        <h2 id="bulk-replace-title" class="title">Replace tag</h2>
+        <button type="button"
+                class="btn btn-noborder close"
+                aria-label="Close dialog"
+                data-close-modal>
+          <svg width="24" height="24">
+            <use href="{% static 'icons.svg' %}?v={{ app_version }}#close"></use>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="replace-description">Replace an existing tag with a new or existing tag on the selected bookmarks.</p>
+        <div class="form-group">
+          <label class="form-label" for="id_bulk_old_tag_name">Existing tag</label>
+          <ld-tag-autocomplete input-id="id_bulk_old_tag_name"
+                               input-name="bulk_old_tag_name"
+                               input-placeholder="Existing tag name..."
+                               variant="small">
+          </ld-tag-autocomplete>
+          <div id="bulk-replace-error-old"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_bulk_new_tag_name">Replacement tag</label>
+          <ld-tag-autocomplete input-id="id_bulk_new_tag_name"
+                               input-name="bulk_new_tag_name"
+                               input-placeholder="New or existing tag..."
+                               variant="small">
+          </ld-tag-autocomplete>
+          <div id="bulk-replace-error-new"></div>
+        </div>
+        <p class="replace-hint text-small text-secondary">Only selected bookmarks that have the existing tag will be updated.</p>
+      </div>
+      <div class="modal-footer d-flex justify-between">
+        <button type="button" class="btn btn-wide" data-close-modal>Cancel</button>
+        <button type="submit"
+                name="bulk_replace_confirm"
+                class="btn btn-primary btn-wide">
+          <span>Replace tag</span>
+        </button>
+      </div>
+    </div>
+  </ld-bulk-replace-modal>
 </div>
+<div id="bulk-replace-toast" class="bulk-replace-toast" aria-live="polite"></div>
 {% endhtmlmin %}

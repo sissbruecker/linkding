@@ -310,6 +310,7 @@ class BookmarkArchivedViewTestCase(
             <option value="bulk_delete">Delete</option>
             <option value="bulk_tag">Add tags</option>
             <option value="bulk_untag">Remove tags</option>
+            <option value="bulk_replace">Replace tag</option>
             <option value="bulk_read">Mark as read</option>
             <option value="bulk_unread">Mark as unread</option>
             <option value="bulk_refresh">Refresh from website</option>
@@ -331,6 +332,7 @@ class BookmarkArchivedViewTestCase(
             <option value="bulk_delete">Delete</option>
             <option value="bulk_tag">Add tags</option>
             <option value="bulk_untag">Remove tags</option>
+            <option value="bulk_replace">Replace tag</option>
             <option value="bulk_read">Mark as read</option>
             <option value="bulk_unread">Mark as unread</option>
             <option value="bulk_refresh">Refresh from website</option>
@@ -356,6 +358,7 @@ class BookmarkArchivedViewTestCase(
             <option value="bulk_delete">Delete</option>
             <option value="bulk_tag">Add tags</option>
             <option value="bulk_untag">Remove tags</option>
+            <option value="bulk_replace">Replace tag</option>
             <option value="bulk_read">Mark as read</option>
             <option value="bulk_unread">Mark as unread</option>
             <option value="bulk_share">Share</option>
@@ -383,6 +386,7 @@ class BookmarkArchivedViewTestCase(
             <option value="bulk_delete">Delete</option>
             <option value="bulk_tag">Add tags</option>
             <option value="bulk_untag">Remove tags</option>
+            <option value="bulk_replace">Replace tag</option>
             <option value="bulk_read">Mark as read</option>
             <option value="bulk_unread">Mark as unread</option>
             <option value="bulk_share">Share</option>

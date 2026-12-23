@@ -24,7 +24,8 @@
       <form class="bookmark-actions"
             action="{{ bookmark_list.action_url|safe }}"
             method="post"
-            autocomplete="off">
+            autocomplete="off"
+            novalidate>
         {% csrf_token %}
         {% if bookmark_list.bulk_edit_enabled %}
           {% include "bookmarks/bulk_edit_bar.html" %}

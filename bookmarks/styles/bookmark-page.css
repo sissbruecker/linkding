@@ -465,6 +465,7 @@ ld-bookmark-page {
 
   &.active .bulk-edit-bar {
     display: flex;
+    flex-wrap: wrap;
   }
 
   /* All checkbox */
@@ -512,8 +513,85 @@ ld-bookmark-page {
 
   &[data-bulk-action="bulk_tag"],
   &[data-bulk-action="bulk_untag"] {
-    & ld-tag-autocomplete {
+    & > ld-tag-autocomplete {
       display: inline-block;
     }
+  }
+
+  & .bulk-replace-toast:not(:empty) {
+    margin-top: var(--unit-3);
+  }
+
+  & ld-bulk-replace-modal {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    inset: 0;
+    padding: var(--unit-4);
+    z-index: var(--zindex-4);
+
+    &[hidden] {
+      display: none !important;
+    }
+
+    &:not([hidden]) {
+      display: flex;
+    }
+
+    & .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-overlay-bg-color, rgba(0, 0, 0, 0.45));
+    }
+
+    & .modal-container {
+      position: relative;
+      width: 420px;
+      max-width: calc(100vw - var(--unit-8));
+      max-height: calc(100vh - var(--unit-8));
+      margin: 0 auto;
+      background: var(--modal-container-bg-color, var(--body-color));
+      color: var(--text-color);
+      border: solid 1px var(--modal-container-border-color, var(--border-color));
+      border-radius: var(--modal-border-radius, var(--border-radius-lg));
+      box-shadow: var(--modal-box-shadow, var(--box-shadow-lg));
+      z-index: var(--zindex-0);
+    }
+
+    & .replace-description {
+      margin: 0 0 var(--unit-4) 0;
+      color: var(--text-color);
+      font-size: var(--font-size);
+    }
+
+    & .replace-hint {
+      margin: var(--unit-2) 0 0 0;
+    }
+
+    & ld-tag-autocomplete {
+      display: block;
+      width: 100%;
+
+      & .form-autocomplete {
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+
+    & .modal-footer {
+      gap: var(--unit-2);
+    }
+
+    & .toast {
+      margin-bottom: var(--unit-4);
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  ld-bookmark-page ld-bulk-replace-modal .modal-footer .btn-wide {
+    padding-left: var(--unit-3);
+    padding-right: var(--unit-3);
   }
 }

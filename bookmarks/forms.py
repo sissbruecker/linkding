@@ -212,6 +212,57 @@ class TagMergeForm(forms.Form):
         return merge_tags
 
 
+class BookmarkBulkReplaceTagForm(forms.Form):
+    bulk_old_tag_name = forms.CharField(widget=TagAutocomplete)
+    bulk_new_tag_name = forms.CharField(widget=TagAutocomplete)
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs, error_class=FormErrorList)
+        self.user = user
+
+    def _clean_single_tag(self, raw_value: str, label: str) -> str:
+        tokens = parse_tag_string(raw_value, " ")
+        if not tokens:
+            raise forms.ValidationError(f"Please enter a {label}.")
+        if any(sep in raw_value for sep in (",", ";", "\n", "\r", "\t")):
+            raise forms.ValidationError(f"Please enter only one {label}.")
+        if len(tokens) != 1:
+            raise forms.ValidationError(f"Please enter only one {label}.")
+        name = tokens[0]
+        if len(name) > 64:
+            raise forms.ValidationError(
+                f"The {label} may not be longer than 64 characters."
+            )
+        return name
+
+    def clean_bulk_old_tag_name(self):
+        raw = self.cleaned_data.get("bulk_old_tag_name", "")
+        name = self._clean_single_tag(raw, "existing tag")
+
+        # Source tag must exist for the current user (case-insensitively)
+        if not Tag.objects.filter(name__iexact=name, owner=self.user).exists():
+            raise forms.ValidationError(f'Tag "{name}" does not exist.')
+
+        return name
+
+    def clean_bulk_new_tag_name(self):
+        raw = self.cleaned_data.get("bulk_new_tag_name", "")
+        return self._clean_single_tag(raw, "replacement tag")
+
+    def clean(self):
+        cleaned_data = super().clean()
+        old_name = cleaned_data.get("bulk_old_tag_name")
+        new_name = cleaned_data.get("bulk_new_tag_name")
+
+        if old_name and new_name and old_name.lower() == new_name.lower():
+            self.add_error(
+                "bulk_new_tag_name",
+                "Replacement tag must be different from the existing tag.",
+            )
+
+        return cleaned_data
+
+
 class BookmarkBundleForm(forms.ModelForm):
     name = forms.CharField(max_length=256, widget=FormInput)
     search = forms.CharField(max_length=256, required=False, widget=FormInput)
