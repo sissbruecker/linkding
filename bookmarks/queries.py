@@ -92,7 +92,12 @@ def _convert_ast_to_q_object(ast_node: SearchExpression, profile: UserProfile) -
         if ast_node.keyword.lower() == "unread":
             return Q(unread=True)
         elif ast_node.keyword.lower() == "untagged":
-            return Q(tags=None)
+            # Use Exists() instead of Q(tags=None): the latter adds an outer
+            # join on tags, so a bookmark with several tags is returned once
+            # per tag when this is combined with other conditions in an OR.
+            return ~Exists(
+                Bookmark.objects.filter(id=OuterRef("id"), tags__isnull=False)
+            )
         else:
             # Unknown keyword, return empty Q object (matches all)
             return Q()

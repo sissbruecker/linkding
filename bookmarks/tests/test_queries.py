@@ -1783,6 +1783,13 @@ class QueriesAdvancedSearchTestCase(TestCase, BookmarkFactoryMixin):
             list(query), [self.javascript_tutorial, self.python_bookmark]
         )
 
+    def test_untagged_or_tag_should_not_return_duplicates(self):
+        search = BookmarkSearch(q="!untagged OR #python")
+        query = queries.query_bookmarks(self.user, self.profile, search)
+        self.assertCountEqual(
+            list(query), [self.python_bookmark, self.deprecated_python_bookmark]
+        )
+
     def test_mixed_terms_and_tags_with_operators(self):
         # Set lax mode to allow term matching against tags
         self.profile.tag_search = self.profile.TAG_SEARCH_LAX
