@@ -212,7 +212,7 @@ LD_ENABLE_OIDC = os.getenv("LD_ENABLE_OIDC", False) in (True, "True", "true", "1
 AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
 
 if LD_ENABLE_OIDC:
-    AUTHENTICATION_BACKENDS.append("mozilla_django_oidc.auth.OIDCAuthenticationBackend")
+    AUTHENTICATION_BACKENDS.append("bookmarks.oidc.LinkdingOIDCAuthenticationBackend")
 
     OIDC_USERNAME_ALGO = "bookmarks.utils.generate_username"
     OIDC_OP_AUTHORIZATION_ENDPOINT = os.getenv("OIDC_OP_AUTHORIZATION_ENDPOINT")
