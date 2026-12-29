@@ -1,10 +1,14 @@
 import importlib
 import os
 
+from unittest.mock import patch
+
+from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import URLResolver
 
 from bookmarks import utils
+from bookmarks.oidc import LinkdingOIDCAuthenticationBackend
 
 
 class OidcSupportTest(TestCase):
@@ -46,7 +50,7 @@ class OidcSupportTest(TestCase):
         self.assertListEqual(
             [
                 "django.contrib.auth.backends.ModelBackend",
-                "mozilla_django_oidc.auth.OIDCAuthenticationBackend",
+                "bookmarks.oidc.LinkdingOIDCAuthenticationBackend",
             ],
             base_settings.AUTHENTICATION_BACKENDS,
         )
@@ -137,3 +141,74 @@ class OidcSupportTest(TestCase):
         username = utils.generate_username(claims["email"], claims)
 
         self.assertEqual("NormalizedUser", username)
+
+    @override_settings(
+        LD_ENABLE_OIDC=True,
+        OIDC_OP_TOKEN_ENDPOINT="https://example.com/token",
+        OIDC_OP_USER_ENDPOINT="https://example.com/userinfo",
+        OIDC_RP_CLIENT_ID="client-id",
+        OIDC_RP_CLIENT_SECRET="client-secret",
+        OIDC_USERNAME_CLAIM="preferred_username",
+        OIDC_USERNAME_ALGO="bookmarks.utils.generate_username",
+        OIDC_CREATE_USER=True,
+    )
+    def test_should_match_existing_user_by_username_when_email_changes(self):
+        existing_user = User.objects.create_user(
+            username="alice", email="old@example.com"
+        )
+        backend = LinkdingOIDCAuthenticationBackend()
+        claims = {
+            "email": "new@example.com",
+            "preferred_username": "alice",
+        }
+
+        with patch.object(backend, "get_userinfo", return_value=claims):
+            authenticated_user = backend.get_or_create_user("access", "id", {})
+
+        self.assertEqual(existing_user.pk, authenticated_user.pk)
+        existing_user.refresh_from_db()
+        self.assertEqual("new@example.com", existing_user.email)
+        self.assertEqual(1, User.objects.filter(username="alice").count())
+
+    @override_settings(
+        LD_ENABLE_OIDC=True,
+        OIDC_OP_TOKEN_ENDPOINT="https://example.com/token",
+        OIDC_OP_USER_ENDPOINT="https://example.com/userinfo",
+        OIDC_RP_CLIENT_ID="client-id",
+        OIDC_RP_CLIENT_SECRET="client-secret",
+        OIDC_USERNAME_CLAIM="preferred_username",
+        OIDC_USERNAME_ALGO="bookmarks.utils.generate_username",
+        OIDC_CREATE_USER=True,
+    )
+    def test_should_prefer_email_match_over_username_fallback(self):
+        existing_user = User.objects.create_user(
+            username="alice_local", email="alice@example.com"
+        )
+        backend = LinkdingOIDCAuthenticationBackend()
+        claims = {
+            "email": "alice@example.com",
+            "preferred_username": "alice",
+        }
+
+        with patch.object(backend, "get_userinfo", return_value=claims):
+            authenticated_user = backend.get_or_create_user("access", "id", {})
+
+        self.assertEqual(existing_user.pk, authenticated_user.pk)
+
+    @override_settings(
+        LD_ENABLE_OIDC=True,
+        OIDC_OP_TOKEN_ENDPOINT="https://example.com/token",
+        OIDC_OP_USER_ENDPOINT="https://example.com/userinfo",
+        OIDC_RP_CLIENT_ID="client-id",
+        OIDC_RP_CLIENT_SECRET="client-secret",
+        OIDC_USERNAME_CLAIM="email",
+        OIDC_USERNAME_ALGO="bookmarks.utils.generate_username",
+    )
+    def test_should_not_fallback_to_username_when_username_claim_is_email(self):
+        User.objects.create_user(username="new@example.com", email="other@example.com")
+        backend = LinkdingOIDCAuthenticationBackend()
+        claims = {"email": "new@example.com"}
+
+        users = backend.filter_users_by_claims(claims)
+
+        self.assertEqual(0, users.count())
