@@ -49,6 +49,26 @@ class LinkdingMiddleware:
         return response
 
 
+class HeadMiddleware:
+    """
+    Removes the body from responses to HEAD requests. Django leaves this to the
+    web server, but uWSGI sends the body as is. Has to be the outermost
+    middleware, so that Content-Length still describes the full body.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if request.method == "HEAD":
+            if response.streaming:
+                response.streaming_content = []
+            else:
+                response.content = b""
+        return response
+
+
 class CorsMiddleware:
     """
     Adds CORS headers to API responses for origins configured through
