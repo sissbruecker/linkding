@@ -29,6 +29,11 @@ class UtilsTestCase(TestCase):
                 timezone.datetime(2021, 1, 8),
                 "01/01/2021",
             ),
+            (
+                timezone.datetime(2021, 1, 1, 23, 59),
+                timezone.datetime(2021, 1, 8),
+                "01/01/2021",
+            ),
             (timezone.datetime(2021, 1, 1), timezone.datetime(2021, 1, 7), "Friday"),
             (
                 timezone.datetime(2021, 1, 1),
@@ -105,6 +110,11 @@ class UtilsTestCase(TestCase):
             ),
             (
                 timezone.datetime(2021, 1, 1),
+                timezone.datetime(2021, 1, 8),
+                "1 week ago",
+            ),
+            (
+                timezone.datetime(2021, 1, 1, 23, 59),
                 timezone.datetime(2021, 1, 8),
                 "1 week ago",
             ),
