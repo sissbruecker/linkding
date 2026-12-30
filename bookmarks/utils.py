@@ -54,8 +54,8 @@ def _calculate_date_delta(
     if now.day < value.day:
         months -= 1
 
-    # Weeks from total days
-    weeks = (now - value).days // 7
+    # Weeks from calendar days
+    weeks = (now.date() - value.date()).days // 7
 
     return DateDelta(years=max(0, years), months=max(0, months), weeks=max(0, weeks))
 
