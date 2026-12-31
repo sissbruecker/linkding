@@ -16,6 +16,11 @@ ENABLED_URL_VALIDATION_TEST_CASES = [
     ("http://www.domain.com", True),
     ("https://domain.com", True),
     ("https://www.domain.com", True),
+    ("http://infoseek_rip.g.ribbon.to/crspalm.hp.infoseek.co.jp/", True),
+    ("http://a_pollett.tripod.com/mayumihf.htm", True),
+    ("https://rvm_io.global.ssl.fastly.net/binaries/ubuntu/20.04/x86_64/", True),
+    ("http://changy-.github.io/articles/xiao-mi-band-protocol-analyze.html", True),
+    ("http://-domain.com", False),
 ]
 
 DISABLED_URL_VALIDATION_TEST_CASES = [
