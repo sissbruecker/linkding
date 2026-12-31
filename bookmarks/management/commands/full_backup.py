@@ -19,8 +19,23 @@ class Command(BaseCommand):
             self.stdout.write("Create database backup...")
             with tempfile.TemporaryDirectory() as temp_dir:
                 backup_db_file = os.path.join(temp_dir, "db.sqlite3")
-                self.backup_database(backup_db_file)
+                self.backup_database(
+                    os.path.join("data", "db.sqlite3"), backup_db_file
+                )
                 zip_file.write(backup_db_file, "db.sqlite3")
+
+            # Backup the background tasks database, if it exists
+            tasks_db_file = os.path.join("data", "tasks.sqlite3")
+            if not os.path.exists(tasks_db_file):
+                self.stdout.write(
+                    self.style.WARNING("No tasks database found. Skipping...")
+                )
+            else:
+                self.stdout.write("Create tasks database backup...")
+                with tempfile.TemporaryDirectory() as temp_dir:
+                    backup_tasks_db_file = os.path.join(temp_dir, "tasks.sqlite3")
+                    self.backup_database(tasks_db_file, backup_tasks_db_file)
+                    zip_file.write(backup_tasks_db_file, "tasks.sqlite3")
 
             # Backup the assets folder
             if not os.path.exists(os.path.join("data", "assets")):
@@ -63,11 +78,11 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(f"Backup created at {backup_file}"))
 
-    def backup_database(self, backup_db_file):
+    def backup_database(self, source_db_file, backup_db_file):
         def progress(status, remaining, total):
             self.stdout.write(f"Copied {total - remaining} of {total} pages...")
 
-        source_db = sqlite3.connect(os.path.join("data", "db.sqlite3"))
+        source_db = sqlite3.connect(source_db_file)
         backup_db = sqlite3.connect(backup_db_file)
         with backup_db:
             source_db.backup(backup_db, pages=50, progress=progress)
