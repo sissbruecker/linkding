@@ -10,6 +10,27 @@ class TagsIndexViewTestCase(TestCase, BookmarkFactoryMixin, HtmlTestMixin):
         self.user = self.get_or_create_test_user()
         self.client.force_login(self.user)
 
+    def test_create_and_merge_preserve_list_filters(self):
+        self.setup_tag(name="target")
+        self.setup_tag(name="source")
+        query = "?search=c%2B%2B&sort=count-desc&unused=true&page=2"
+        list_url = reverse("linkding:tags.index") + query
+        page = self.make_soup(self.client.get(list_url).content.decode())
+
+        for action, data in [
+            ("new", {"name": "c++"}),
+            ("merge", {"target_tag": "target", "merge_tags": "source"}),
+        ]:
+            with self.subTest(action=action):
+                url = reverse(f"linkding:tags.{action}") + query
+                self.assertIsNotNone(page.find("a", href=url))
+                modal = self.make_soup(self.client.get(url).content.decode())
+                form = modal.select_one("#tag-modal form")
+                self.assertEqual(form["action"], url)
+                self.assertEqual(form.find("ld-modal")["data-close-url"], list_url)
+                response = self.client.post(form["action"], data)
+                self.assertRedirects(response, list_url)
+
     def get_rows(self, response):
         html = response.content.decode()
         soup = self.make_soup(html)
