@@ -3,7 +3,6 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count
-from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
@@ -70,7 +69,7 @@ def tag_new(request: HttpRequest):
         if form.is_valid():
             tag = form.save()
             messages.success(request, f'Tag "{tag.name}" created successfully.')
-            return HttpResponseRedirect(reverse("linkding:tags.index"))
+            return redirect_with_query(request, reverse("linkding:tags.index"))
         else:
             return turbo.stream(
                 turbo.replace(
@@ -153,7 +152,7 @@ def tag_merge(request: HttpRequest):
                     f'Successfully merged {len(merge_tags)} tags ({", ".join(tag_names)}) into "{target_tag.name}".',
                 )
 
-            return HttpResponseRedirect(reverse("linkding:tags.index"))
+            return redirect_with_query(request, reverse("linkding:tags.index"))
         else:
             return turbo.stream(
                 turbo.replace(

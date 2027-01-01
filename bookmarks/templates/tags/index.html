@@ -10,10 +10,10 @@
       <div class="crud-header">
         <h1 id="main-heading">Tags</h1>
         <div class="d-flex gap-2 ml-auto">
-          <a href="{% url 'linkding:tags.new' %}"
+          <a href="{% url 'linkding:tags.new' %}{% querystring %}"
              data-turbo-frame="tag-modal"
              class="btn">Create Tag</a>
-          <a href="{% url 'linkding:tags.merge' %}"
+          <a href="{% url 'linkding:tags.merge' %}{% querystring %}"
              data-turbo-frame="tag-modal"
              class="btn">Merge Tags</a>
         </div>
