@@ -1,5 +1,6 @@
 import contextlib
 from dataclasses import dataclass
+from html import unescape
 from html.parser import HTMLParser
 
 from bookmarks.models import parse_tag_string
@@ -84,10 +85,12 @@ class BookmarkParser(HTMLParser):
         )
 
     def handle_a_data(self, data):
-        self.title = data.strip()
+        # Some exporters double-encode entities (for example &amp;#39;),
+        # which HTMLParser only decodes once, leaving &#39; in the title.
+        self.title = unescape(data.strip())
 
     def handle_dd_data(self, data):
-        desc = data.strip()
+        desc = unescape(data.strip())
         if "[linkding-notes]" in desc:
             self.notes = desc.split("[linkding-notes]")[1].split("[/linkding-notes]")[0]
         self.description = desc.split("[linkding-notes]")[0]

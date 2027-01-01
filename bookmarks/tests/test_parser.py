@@ -322,6 +322,25 @@ class ParserTestCase(TestCase, ImportTestMixin):
             bookmarks[0].notes, "Interesting notes about the <style> HTML element."
         )
 
+    def test_unescape_double_encoded_entities(self):
+        # Some bookmark exports double-encode entities, so the file
+        # contains &amp;#39; and &amp;amp;. HTMLParser decodes those
+        # once, which would leave &#39; and &amp; in the imported
+        # bookmark. See issue #233.
+        html = self.render_html(
+            tags_html="""
+        <DT><A HREF="https://example.com" ADD_DATE="1">Elon Musk Says &amp;#39;Own Physical Things&amp;#39; but Won&amp;#39;t Sell Bitcoin &amp;amp; Doge</A>
+        <DD>Tom &amp;amp; Jerry, it&amp;#39;s a description[linkding-notes]It&amp;#39;s a note[/linkding-notes]
+        """
+        )
+        bookmarks = parse(html)
+        self.assertEqual(
+            bookmarks[0].title,
+            "Elon Musk Says 'Own Physical Things' but Won't Sell Bitcoin & Doge",
+        )
+        self.assertEqual(bookmarks[0].description, "Tom & Jerry, it's a description")
+        self.assertEqual(bookmarks[0].notes, "It's a note")
+
     def test_unescape_href_attribute(self):
         html = self.render_html(
             tags_html="""
