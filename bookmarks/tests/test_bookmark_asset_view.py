@@ -262,6 +262,24 @@ class BookmarkAssetViewTestCase(TestCase, BookmarkFactoryMixin):
         )
         self.assertEqual(response["Content-Security-Policy"], "sandbox allow-scripts")
 
+    def test_uploaded_file_download_headers_with_unicode_filename(self):
+        bookmark = self.setup_bookmark()
+        asset = self.setup_asset(
+            bookmark=bookmark,
+            asset_type=BookmarkAsset.TYPE_UPLOAD,
+            content_type="application/pdf",
+            display_name="보고서.pdf",
+            gzip=False,
+        )
+        self.setup_asset_file(asset)
+
+        response = self.client.get(reverse("linkding:assets.view", args=[asset.id]))
+
+        self.assertEqual(
+            response["Content-Disposition"],
+            "inline; filename*=utf-8''%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf",
+        )
+
     def test_uploaded_video_download_headers(self):
         bookmark = self.setup_bookmark()
         asset = self.setup_asset_with_uploaded_file(bookmark, content_type="video/mp4")

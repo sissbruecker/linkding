@@ -2,6 +2,7 @@ import logging
 
 from django.conf import settings
 from django.http import Http404
+from django.utils.http import content_disposition_header
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
@@ -191,8 +192,8 @@ class BookmarkAssetViewSet(
         asset = self.get_object()
         try:
             response = assets.stream_asset_file(asset)
-            response["Content-Disposition"] = (
-                f'attachment; filename="{asset.download_name}"'
+            response["Content-Disposition"] = content_disposition_header(
+                True, asset.download_name
             )
             return response
         except FileNotFoundError:
