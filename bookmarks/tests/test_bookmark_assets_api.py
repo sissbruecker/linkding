@@ -186,6 +186,30 @@ class BookmarkAssetsApiTestCase(LinkdingApiTestCase, BookmarkFactoryMixin):
         content = b"".join(response.streaming_content).decode("utf-8")
         self.assertEqual(content, file_content)
 
+    def test_asset_download_with_unicode_filename(self):
+        self.authenticate()
+
+        bookmark = self.setup_bookmark()
+        asset = self.setup_asset(
+            bookmark=bookmark,
+            asset_type=BookmarkAsset.TYPE_UPLOAD,
+            display_name="보고서.pdf",
+            content_type="application/pdf",
+            gzip=False,
+        )
+        self.setup_asset_file(asset=asset)
+
+        url = reverse(
+            "linkding:bookmark_asset-download",
+            kwargs={"bookmark_id": asset.bookmark.id, "pk": asset.id},
+        )
+        response = self.get(url, expected_status_code=status.HTTP_200_OK)
+
+        self.assertEqual(
+            response["Content-Disposition"],
+            "attachment; filename*=utf-8''%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf",
+        )
+
     def test_asset_download_with_missing_file(self):
         self.authenticate()
 
